@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import {
+  recruiterChallenges,
   skillFilters,
   allSkills,
   projectFilters,
@@ -14,6 +15,7 @@ const githubUrl = 'https://github.com/Mathilde01m'
 
 // Navigation multi-pages réactive ('home' | 'skills' | 'projects')
 const currentPage = ref('home')
+const activeChallengeId = ref(recruiterChallenges[0].id)
 const activeSkillFilter = ref('all')
 const skillSearchQuery = ref('')
 const activeProjectFilter = ref('all')
@@ -23,6 +25,65 @@ const mobileMenuOpen = ref(false)
 const emailCopied = ref(false)
 const mouse = ref({ x: 600, y: 300 })
 
+// État du formulaire de contact intégré
+const contactForm = ref({
+  name: '',
+  email: '',
+  subject: 'Opportunité Alternance / Stage (jusqu’à Sept. 2027)',
+  message: '',
+  honeypot: ''
+})
+const formStatus = ref('idle') // 'idle' | 'submitting' | 'success' | 'error'
+
+const activeChallenge = computed(() => {
+  return (
+    recruiterChallenges.find((c) => c.id === activeChallengeId.value) ||
+    recruiterChallenges[0]
+  )
+})
+
+const challengeProjects = computed(() => {
+  return activeChallenge.value.projectIds
+    .map((id) => projects.find((p) => p.id === id))
+    .filter(Boolean)
+})
+
+const discussChallenge = (topic) => {
+  contactForm.value.subject = topic
+  navigateTo('home', 'contact')
+}
+
+const submitContactForm = async () => {
+  if (contactForm.value.honeypot) return
+  formStatus.value = 'submitting'
+
+  try {
+    const response = await fetch(`https://formsubmit.co/ajax/${userEmail}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({
+        Nom: contactForm.value.name,
+        Email: contactForm.value.email,
+        Sujet: contactForm.value.subject,
+        Message: contactForm.value.message,
+        _subject: `[Portfolio] ${contactForm.value.subject} — ${contactForm.value.name}`,
+        _template: 'table'
+      })
+    })
+
+    if (!response.ok) throw new Error('Erreur réseau')
+    formStatus.value = 'success'
+    contactForm.value.name = ''
+    contactForm.value.email = ''
+    contactForm.value.message = ''
+  } catch {
+    formStatus.value = 'error'
+  }
+}
+
 const copyEmail = async () => {
   try {
     await navigator.clipboard.writeText(userEmail)
@@ -31,7 +92,7 @@ const copyEmail = async () => {
       emailCopied.value = false
     }, 2500)
   } catch {
-    window.location.href = `mailto:${userEmail}`
+    formStatus.value = 'idle'
   }
 }
 
@@ -273,7 +334,7 @@ onUnmounted(() => {
               </div>
               <div class="stack-row">
                 <span class="stack-key">DATA & IA</span>
-                <span class="stack-val">Python • LightGBM • XGBoost • Streamlit</span>
+                <span class="stack-val">Python • LightGBM • XGBoost • MCP Agents</span>
               </div>
               <div class="stack-row">
                 <span class="stack-key">IOMT & DEV</span>
@@ -294,23 +355,93 @@ onUnmounted(() => {
           <span>GESTION DE PROJET AGILE</span><span>✦</span>
           <span>IOT MÉDICAL & TÉLÉMÉTRIE</span><span>✦</span>
           <span>LIGHTGBM & XGBOOST</span><span>✦</span>
+          <span>AGENTS IA & MCP</span><span>✦</span>
           <span>AUTOMATISATION MAKE</span><span>✦</span>
-          <span>VUE 3 & TYPESCRIPT</span><span>✦</span>
+          <span>VUE 3 & REACT</span><span>✦</span>
           <span>2E PRIX COM'HANDICAP 2023</span><span>✦</span>
-          <span>GOUVERNANCE IA</span><span>✦</span>
           <span>SEO / SEA & COM DIGITALE</span><span>✦</span>
           <span>GESTION DE PROJET AGILE</span><span>✦</span>
           <span>IOT MÉDICAL & TÉLÉMÉTRIE</span><span>✦</span>
           <span>LIGHTGBM & XGBOOST</span><span>✦</span>
-          <span>AUTOMATISATION MAKE</span><span>✦</span>
+          <span>AGENTS IA & MCP</span><span>✦</span>
         </div>
       </div>
+
+      <!-- SÉLECTEUR INTERACTIF RECRUTEURS : QUEL EST VOTRE ENJEU ? -->
+      <section class="section container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">01 // PARCOURS RECRUTEUR SUR MESURE</span>
+            <h2 class="section-title">Quel est <span class="text-acid">votre enjeu</span> ?</h2>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="Sélectionner votre besoin">
+            <button
+              v-for="challenge in recruiterChallenges"
+              :key="challenge.id"
+              class="filter-btn"
+              :class="{ active: activeChallengeId === challenge.id }"
+              @click="activeChallengeId = challenge.id"
+            >
+              {{ challenge.label }}
+            </button>
+          </div>
+        </div>
+
+        <div class="challenge-panel" :style="{ '--ch-accent': activeChallenge.accent }">
+          <div class="challenge-pitch">
+            <span class="mono-tag" :style="{ color: activeChallenge.accent }">
+              {{ activeChallenge.eyebrow }}
+            </span>
+            <h3>{{ activeChallenge.headline }}</h3>
+            <p>{{ activeChallenge.pitch }}</p>
+
+            <div class="challenge-kpi-banner">
+              <span class="mono-label" :style="{ color: activeChallenge.accent }">PREUVE D'IMPACT :</span>
+              <strong>{{ activeChallenge.highlightKpi }}</strong>
+            </div>
+
+            <div class="challenge-actions">
+              <button
+                class="btn-primary"
+                @click="discussChallenge(activeChallenge.contactTopic)"
+              >
+                Échanger sur cet enjeu ↓
+              </button>
+              <button class="btn-secondary" @click="navigateTo('skills')">
+                Voir mes outils associés ↗
+              </button>
+            </div>
+          </div>
+
+          <div class="challenge-proofs">
+            <span class="mono-label proofs-title">3 RÉALISATIONS QUI LE PROUVENT (CLIQUER POUR INSPECTER) :</span>
+            <div class="mini-projects-list">
+              <article
+                v-for="proj in challengeProjects"
+                :key="proj.id"
+                class="mini-project-card"
+                @click="selectedProject = proj"
+                tabindex="0"
+                @keydown.enter="selectedProject = proj"
+              >
+                <div class="mini-proj-head">
+                  <span class="mono-tag" :style="{ color: proj.accent }">{{ proj.code }}</span>
+                  <span class="mini-arrow">↗</span>
+                </div>
+                <h4>{{ proj.title }}</h4>
+                <p>{{ proj.subtitle }}</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- APERÇU COMPÉTENCES -->
       <section class="section container">
         <div class="section-head">
           <div>
-            <span class="section-eyebrow">01 // EXPERTISES CLÉS</span>
+            <span class="section-eyebrow">02 // EXPERTISES CLÉS</span>
             <h2 class="section-title">Un pont entre <span class="text-acid">métiers</span> et <span class="text-cyan">ingénierie</span></h2>
           </div>
 
@@ -344,7 +475,7 @@ onUnmounted(() => {
       <section class="section container">
         <div class="section-head">
           <div>
-            <span class="section-eyebrow">02 // PROJETS PHARES</span>
+            <span class="section-eyebrow">03 // PROJETS PHARES</span>
             <h2 class="section-title">Réalisations & <span class="text-cyan">Études de cas</span></h2>
           </div>
 
@@ -389,7 +520,7 @@ onUnmounted(() => {
       <section id="parcours" class="section container">
         <div class="section-head">
           <div>
-            <span class="section-eyebrow">03 // TRAJECTOIRE & DISTINCTIONS</span>
+            <span class="section-eyebrow">04 // TRAJECTOIRE & DISTINCTIONS</span>
             <h2 class="section-title">Expérience, Formation & <span class="text-acid">Palmarès</span></h2>
           </div>
         </div>
@@ -416,40 +547,142 @@ onUnmounted(() => {
         </div>
       </section>
 
-      <!-- CONTACT -->
+      <!-- FORMULAIRE DE CONTACT INTÉGRÉ -->
       <section id="contact" class="section container">
-        <div class="cta-banner">
-          <div class="cta-content">
-            <span class="mono-tag text-acid">04 // COLLABORONS ENSEMBLE</span>
-            <h2>Prête à piloter vos projets digitaux, Data/IA ou Santé.</h2>
+        <div class="contact-layout">
+          <div class="contact-info">
+            <span class="mono-tag text-acid">05 // CONTACT DIRECT</span>
+            <h2>Construisons votre prochain projet ensemble.</h2>
             <p>
-              Recherche d’une <strong>alternance (1 an) ou d’un stage de fin d’études jusqu’en septembre 2027</strong>
-              à Lyon ou en télétravail — également ouverte aux échanges autour de ma thèse MBA sur l'IA autonome et la robotique de secours.
+              Je suis à la recherche d’une <strong>alternance (1 an) ou d’un stage de fin d’études jusqu’en septembre 2027</strong>
+              à Lyon ou en télétravail — également disponible pour des entretiens d’experts autour de ma thèse MBA sur l'IA autonome et la robotique de secours.
             </p>
-            <div class="cta-links-row">
-              <a :href="linkedinUrl" target="_blank" rel="noopener noreferrer" class="social-chip">
-                LinkedIn : /in/mathilde-de-oliveira ↗
+
+            <div class="contact-direct-cards">
+              <button class="direct-card" @click="copyEmail">
+                <span class="mono-label text-cyan">EMAIL DIRECT (CLIC POUR COPIER)</span>
+                <strong>{{ emailCopied ? '✓ Adresse copiée dans le presse-papiers !' : userEmail }}</strong>
+              </button>
+
+              <a :href="linkedinUrl" target="_blank" rel="noopener noreferrer" class="direct-card">
+                <span class="mono-label text-acid">RÉSEAU PROFESSIONNEL</span>
+                <strong>linkedin.com/in/mathilde-de-oliveira ↗</strong>
               </a>
-              <a :href="githubUrl" target="_blank" rel="noopener noreferrer" class="social-chip">
-                GitHub : @Mathilde01m ↗
+
+              <a :href="githubUrl" target="_blank" rel="noopener noreferrer" class="direct-card">
+                <span class="mono-label text-cyan">CODE & PROTOTYPES</span>
+                <strong>github.com/Mathilde01m ↗</strong>
+              </a>
+            </div>
+
+            <div class="cv-box">
+              <a
+                href="/CV_Mathilde_De_Oliveira.pdf"
+                download="CV_Mathilde_De_Oliveira.pdf"
+                class="btn-secondary"
+              >
+                Télécharger mon CV complet (PDF) ↓
               </a>
             </div>
           </div>
 
-          <div class="cta-actions">
-            <a :href="`mailto:${userEmail}`" class="btn-primary">
-              Écrire un email ↗
-            </a>
-            <button class="btn-secondary" @click="copyEmail">
-              {{ emailCopied ? '✓ Adresse copiée !' : 'Copier l’email' }}
-            </button>
-            <a
-              href="/CV_Mathilde_De_Oliveira.pdf"
-              download="CV_Mathilde_De_Oliveira.pdf"
-              class="btn-secondary"
-            >
-              CV (PDF) ↓
-            </a>
+          <!-- Formulaire -->
+          <div class="contact-form-card">
+            <div v-if="formStatus === 'success'" class="form-success-box">
+              <div class="success-icon">✓</div>
+              <h3>Message envoyé avec succès !</h3>
+              <p>
+                Merci pour votre prise de contact. Votre message a bien été transmis à
+                <strong>{{ userEmail }}</strong> et je vous répondrai dans les plus brefs délais.
+              </p>
+              <button class="btn-secondary" @click="formStatus = 'idle'">
+                Envoyer un autre message
+              </button>
+            </div>
+
+            <form v-else @submit.prevent="submitContactForm" class="contact-form">
+              <h3>Envoyer un message direct</h3>
+
+              <!-- Champ anti-spam invisible -->
+              <input
+                v-model="contactForm.honeypot"
+                type="text"
+                name="_honey"
+                style="display: none"
+                tabindex="-1"
+                autocomplete="off"
+              />
+
+              <div class="form-group">
+                <label for="contact-name">Nom & Entreprise *</label>
+                <input
+                  id="contact-name"
+                  v-model="contactForm.name"
+                  type="text"
+                  required
+                  placeholder="Ex : Camille Martin — Sanofi"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="contact-email">Votre email *</label>
+                <input
+                  id="contact-email"
+                  v-model="contactForm.email"
+                  type="email"
+                  required
+                  placeholder="camille.martin@entreprise.com"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="contact-subject">Sujet de l'échange</label>
+                <select id="contact-subject" v-model="contactForm.subject">
+                  <option value="Opportunité Alternance / Stage (jusqu’à Sept. 2027)">
+                    Opportunité Alternance / Stage (jusqu’à Sept. 2027)
+                  </option>
+                  <option value="Opportunité Alternance / Stage — Pilotage Digital & Com">
+                    Opportunité — Pilotage Digital & Communication
+                  </option>
+                  <option value="Opportunité Alternance / Stage — Automatisation & Ops">
+                    Opportunité — Automatisation & Opérations
+                  </option>
+                  <option value="Opportunité Alternance / Stage — Data & IA">
+                    Opportunité — Data, Machine Learning & Agents IA
+                  </option>
+                  <option value="Opportunité Alternance / Stage — IoT Santé & E-Santé">
+                    Opportunité — IoT Médical & E-Santé
+                  </option>
+                  <option value="Échange autour de la thèse MBA (IA & Robotique de secours)">
+                    Échange autour de la thèse MBA (IA & Robotique de secours)
+                  </option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="contact-message">Votre message *</label>
+                <textarea
+                  id="contact-message"
+                  v-model="contactForm.message"
+                  rows="4"
+                  required
+                  placeholder="Bonjour Mathilde, nous aimerions échanger avec vous au sujet de..."
+                ></textarea>
+              </div>
+
+              <p v-if="formStatus === 'error'" class="form-error-msg">
+                L'envoi automatique a rencontré un blocage réseau. Vous pouvez copier mon adresse
+                ({{ userEmail }}) via le bouton à gauche.
+              </p>
+
+              <button
+                type="submit"
+                class="btn-primary submit-btn"
+                :disabled="formStatus === 'submitting'"
+              >
+                {{ formStatus === 'submitting' ? 'Envoi en cours...' : 'Envoyer le message ↗' }}
+              </button>
+            </form>
           </div>
         </div>
       </section>
@@ -467,7 +700,7 @@ onUnmounted(() => {
         </h1>
         <p class="page-lead">
           Un profil hybride à l'interface entre la gestion de projet agile, la communication digitale,
-          la science des données (LightGBM/XGBoost) et l'ingénierie IoT médicale.
+          la science des données (LightGBM/XGBoost/MCP) et l'ingénierie IoT médicale.
         </p>
 
         <div class="skills-toolbar">
@@ -475,7 +708,7 @@ onUnmounted(() => {
             v-model="skillSearchQuery"
             type="search"
             class="search-input"
-            placeholder="Rechercher une compétence ou un outil (ex: Python, ESP32, Make, SEO, Docker...)"
+            placeholder="Rechercher une compétence ou un outil (ex: Python, MCP, ESP32, Make, SEO, Docker...)"
             aria-label="Rechercher une compétence"
           />
 
@@ -538,7 +771,7 @@ onUnmounted(() => {
           Mes <span class="text-cyan">réalisations</span> & <span class="text-acid">projets</span>
         </h1>
         <p class="page-lead">
-          Des dispositifs médicaux connectés aux modèles prédictifs SNCF et Hackathon Élysée,
+          Des dispositifs médicaux connectés aux modèles prédictifs SNCF et agents IA MCP,
           en passant par le CRM Pipline, l'app iOS Moby, la refonte Flunova et ma 2e place au concours Com'Handicap.
         </p>
 
@@ -590,13 +823,9 @@ onUnmounted(() => {
         <button class="btn-secondary" @click="navigateTo('skills')">
           Voir la matrice des compétences ↗
         </button>
-        <a
-          href="/CV_Mathilde_De_Oliveira.pdf"
-          download="CV_Mathilde_De_Oliveira.pdf"
-          class="btn-primary"
-        >
-          Télécharger mon CV (PDF) ↓
-        </a>
+        <button class="btn-primary" @click="navigateTo('home', 'contact')">
+          Me contacter directement ↓
+        </button>
       </div>
     </main>
 
@@ -608,7 +837,9 @@ onUnmounted(() => {
         <span>•</span>
         <a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub</a>
         <span>•</span>
-        <a :href="`mailto:${userEmail}`">{{ userEmail }}</a>
+        <button class="footer-copy-btn" @click="copyEmail">
+          {{ emailCopied ? '✓ Email copié' : userEmail }}
+        </button>
       </div>
     </footer>
 
@@ -921,12 +1152,17 @@ main {
   border: none;
   cursor: pointer;
   box-shadow: 0 10px 26px rgba(244, 63, 133, 0.28);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 14px 32px rgba(0, 168, 204, 0.35);
+}
+
+.btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .btn-secondary {
@@ -954,7 +1190,7 @@ main {
   transform: translateY(-2px);
 }
 
-.social-row, .cta-links-row {
+.social-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -982,6 +1218,108 @@ main {
   color: var(--acid);
   border-color: var(--acid);
   background: #ffffff;
+}
+
+/* Sélecteur Recruteur : Quel est votre enjeu ? */
+.challenge-panel {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 28px;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-top: 3px solid var(--ch-accent);
+  border-radius: 24px;
+  padding: 32px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 44px rgba(28, 25, 43, 0.06);
+}
+
+.challenge-pitch h3 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1.2;
+  margin: 10px 0 14px;
+}
+
+.challenge-pitch p {
+  color: var(--text-muted);
+  font-size: 0.96rem;
+  margin-bottom: 20px;
+}
+
+.challenge-kpi-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 240, 246, 0.8), rgba(235, 250, 255, 0.8));
+  border: 1px solid rgba(244, 63, 133, 0.16);
+  margin-bottom: 22px;
+}
+
+.challenge-kpi-banner strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.challenge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.proofs-title {
+  display: block;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.mini-projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mini-project-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 168, 204, 0.18);
+  border-radius: 16px;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.mini-project-card:hover {
+  transform: translateX(4px);
+  border-color: var(--acid);
+  box-shadow: 0 10px 24px rgba(244, 63, 133, 0.1);
+}
+
+.mini-proj-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.mini-arrow {
+  font-family: var(--font-mono);
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.mini-project-card h4 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+
+.mini-project-card p {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
 /* Vues Pages Dédiées */
@@ -1264,7 +1602,7 @@ main {
 
 /* Sections */
 .section {
-  padding: 76px 24px;
+  padding: 72px 24px;
 }
 
 .section-head {
@@ -1519,40 +1857,154 @@ main {
   font-size: 0.91rem;
 }
 
-/* CTA & Footer */
-.cta-banner {
-  background: linear-gradient(135deg, rgba(255, 224, 238, 0.85), rgba(214, 246, 255, 0.88));
-  border: 1px solid rgba(244, 63, 133, 0.28);
-  border-radius: 26px;
-  padding: 42px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  box-shadow: 0 20px 50px rgba(244, 63, 133, 0.12);
+/* Formulaire de Contact Intégré */
+.contact-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 32px;
+  background: linear-gradient(135deg, rgba(255, 232, 243, 0.78), rgba(222, 247, 255, 0.82));
+  border: 1px solid rgba(244, 63, 133, 0.25);
+  border-radius: 28px;
+  padding: 40px;
+  box-shadow: 0 22px 54px rgba(244, 63, 133, 0.1);
 }
 
-.cta-content {
-  max-width: 620px;
-}
-
-.cta-content h2 {
+.contact-info h2 {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
-  margin: 8px 0 10px;
+  font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+  line-height: 1.15;
+  margin: 10px 0 14px;
 }
 
-.cta-content p {
+.contact-info p {
   color: var(--text-muted);
+  font-size: 0.96rem;
+  margin-bottom: 24px;
 }
 
-.cta-actions {
+.contact-direct-cards {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 22px;
 }
 
+.direct-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(0, 168, 204, 0.22);
+  border-radius: 14px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.direct-card:hover {
+  border-color: var(--acid);
+  transform: translateX(3px);
+}
+
+.direct-card strong {
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.contact-form-card {
+  background: #ffffff;
+  border: 1px solid rgba(244, 63, 133, 0.2);
+  border-radius: 22px;
+  padding: 30px;
+  box-shadow: 0 16px 40px rgba(28, 25, 43, 0.07);
+}
+
+.contact-form h3,
+.form-success-box h3 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  margin-bottom: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 15px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 168, 204, 0.3);
+  background: #fcfbfe;
+  font-family: inherit;
+  font-size: 0.94rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--acid);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(244, 63, 133, 0.12);
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.form-error-msg {
+  color: #be123c;
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+
+.form-success-box {
+  text-align: center;
+  padding: 28px 12px;
+}
+
+.success-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--gradient-mermaid);
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 24px rgba(244, 63, 133, 0.3);
+}
+
+.form-success-box p {
+  color: var(--text-muted);
+  margin-bottom: 22px;
+}
+
+/* Footer */
 .footer {
   border-top: 1px solid rgba(244, 63, 133, 0.15);
   padding: 28px 24px 44px;
@@ -1574,13 +2026,20 @@ main {
   font-size: 0.76rem;
 }
 
-.footer-links a {
+.footer-links a,
+.footer-copy-btn {
   color: var(--text-muted);
   text-decoration: none;
   font-weight: 600;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
 }
 
-.footer-links a:hover {
+.footer-links a:hover,
+.footer-copy-btn:hover {
   color: var(--acid);
 }
 
@@ -1672,8 +2131,10 @@ main {
 /* Responsive */
 @media (max-width: 980px) {
   .hero-grid,
+  .challenge-panel,
   .projects-grid,
-  .timeline-grid-3 {
+  .timeline-grid-3,
+  .contact-layout {
     grid-template-columns: 1fr;
   }
 
@@ -1699,8 +2160,9 @@ main {
     padding-top: 48px;
   }
 
-  .cta-banner {
-    padding: 26px;
+  .contact-layout,
+  .challenge-panel {
+    padding: 24px;
   }
 }
 </style>
