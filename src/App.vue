@@ -9,9 +9,19 @@ import {
   timelineItems
 } from './data/portfolioData.js'
 
-const userEmail = 'mathilde.deoliveira@icloud.com'
 const linkedinUrl = 'https://www.linkedin.com/in/mathilde-de-oliveira'
 const githubUrl = 'https://github.com/Mathilde01m'
+
+// Anti-scraping : l'email n'apparaît jamais en clair ni avec '@' dans le code ou le DOM initial
+const getDecodedEmail = () => {
+  const user = ['mathilde', 'deoliveira'].join('.')
+  const domain = ['icloud', 'com'].join('.')
+  return `${user}\u0040${domain}`
+}
+
+// Astuce : une fois le formulaire activé, tu pourras remplacer getDecodedEmail() ci-dessous
+// par le code aléatoire reçu dans le mail de confirmation FormSubmit (ex: '8f9e2b1a...')
+const getFormEndpoint = () => `https://formsubmit.co/ajax/${getDecodedEmail()}`
 
 // Navigation multi-pages réactive ('home' | 'skills' | 'projects')
 const currentPage = ref('home')
@@ -22,8 +32,11 @@ const activeProjectFilter = ref('all')
 
 const selectedProject = ref(null)
 const mobileMenuOpen = ref(false)
+const emailRevealed = ref(false)
+const revealedEmail = ref('')
 const emailCopied = ref(false)
 const mouse = ref({ x: 600, y: 300 })
+const formLoadedAt = Date.now()
 
 const presetSubjects = [
   'Opportunité Alternance / Stage (jusqu’à Sept. 2027)',
@@ -72,12 +85,36 @@ const inquireProject = (project) => {
   navigateTo('home', 'contact')
 }
 
+const handleEmailAction = async () => {
+  const address = getDecodedEmail()
+  revealedEmail.value = address
+  emailRevealed.value = true
+
+  try {
+    await navigator.clipboard.writeText(address)
+    emailCopied.value = true
+    setTimeout(() => {
+      emailCopied.value = false
+    }, 2500)
+  } catch {
+    // L'adresse reste affichée à l'écran même si l'accès au presse-papiers est restreint
+  }
+}
+
+const openFallbackMailClient = () => {
+  const address = getDecodedEmail()
+  const subject = encodeURIComponent(contactForm.value.subject)
+  const body = encodeURIComponent(contactForm.value.message)
+  window.location.href = `mailto:${address}?subject=${subject}&body=${body}`
+}
+
 const submitContactForm = async () => {
-  if (contactForm.value.honeypot) return
+  // Blocage anti-bot : champ piège rempli ou envoi anormalement rapide (< 2s)
+  if (contactForm.value.honeypot || Date.now() - formLoadedAt < 2000) return
   formStatus.value = 'submitting'
 
   try {
-    const response = await fetch(`https://formsubmit.co/ajax/${userEmail}`, {
+    const response = await fetch(getFormEndpoint(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -89,7 +126,8 @@ const submitContactForm = async () => {
         Sujet: contactForm.value.subject,
         Message: contactForm.value.message,
         _subject: `[Portfolio] ${contactForm.value.subject} — ${contactForm.value.name}`,
-        _template: 'table'
+        _template: 'table',
+        _captcha: 'false'
       })
     })
 
@@ -100,18 +138,6 @@ const submitContactForm = async () => {
     contactForm.value.message = ''
   } catch {
     formStatus.value = 'error'
-  }
-}
-
-const copyEmail = async () => {
-  try {
-    await navigator.clipboard.writeText(userEmail)
-    emailCopied.value = true
-    setTimeout(() => {
-      emailCopied.value = false
-    }, 2500)
-  } catch {
-    formStatus.value = 'idle'
   }
 }
 
@@ -356,8 +382,10 @@ onUnmounted(() => {
               <a :href="githubUrl" target="_blank" rel="noopener noreferrer" class="social-chip">
                 GitHub ↗
               </a>
-              <button class="social-chip" @click="copyEmail">
-                {{ emailCopied ? '✓ Email copié !' : userEmail }}
+              <button class="social-chip" @click="handleEmailAction">
+                <template v-if="emailCopied">✓ Copié : {{ revealedEmail }}</template>
+                <template v-else-if="emailRevealed">{{ revealedEmail }}</template>
+                <template v-else>✉ Afficher / copier mon email</template>
               </button>
             </div>
           </div>
@@ -618,9 +646,13 @@ onUnmounted(() => {
             </p>
 
             <div class="contact-direct-cards">
-              <button class="direct-card" @click="copyEmail">
-                <span class="mono-label text-cyan">EMAIL DIRECT (CLIC POUR COPIER)</span>
-                <strong>{{ emailCopied ? '✓ Adresse copiée dans le presse-papiers !' : userEmail }}</strong>
+              <button class="direct-card" @click="handleEmailAction">
+                <span class="mono-label text-cyan">EMAIL DIRECT (PROTÉGÉ ANTI-SCRAPING)</span>
+                <strong>
+                  <template v-if="emailCopied">✓ Adresse copiée : {{ revealedEmail }}</template>
+                  <template v-else-if="emailRevealed">{{ revealedEmail }}</template>
+                  <template v-else>Cliquer pour afficher & copier l’email ⎘</template>
+                </strong>
               </button>
 
               <a :href="linkedinUrl" target="_blank" rel="noopener noreferrer" class="direct-card">
@@ -651,8 +683,7 @@ onUnmounted(() => {
               <div class="success-icon">✓</div>
               <h3>Message envoyé avec succès !</h3>
               <p>
-                Merci pour votre prise de contact. Votre message a bien été transmis à
-                <strong>{{ userEmail }}</strong> et je vous répondrai dans les plus brefs délais.
+                Merci pour votre prise de contact. Votre message a bien été transmis et je vous répondrai dans les plus brefs délais.
               </p>
               <button class="btn-secondary" @click="formStatus = 'idle'">
                 Envoyer un autre message
@@ -718,8 +749,14 @@ onUnmounted(() => {
               </div>
 
               <p v-if="formStatus === 'error'" class="form-error-msg">
-                L'envoi automatique a rencontré un blocage réseau. Vous pouvez copier mon adresse
-                ({{ userEmail }}) via le bouton à gauche.
+                L'envoi automatique a été bloqué par votre navigateur ou réseau.
+                <button
+                  type="button"
+                  class="fallback-mail-link"
+                  @click="openFallbackMailClient"
+                >
+                  Ouvrir directement dans votre messagerie ↗
+                </button>
               </p>
 
               <button
@@ -884,8 +921,10 @@ onUnmounted(() => {
         <span>•</span>
         <a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub</a>
         <span>•</span>
-        <button class="footer-copy-btn" @click="copyEmail">
-          {{ emailCopied ? '✓ Email copié' : userEmail }}
+        <button class="footer-copy-btn" @click="handleEmailAction">
+          <template v-if="emailCopied">✓ Email copié</template>
+          <template v-else-if="emailRevealed">{{ revealedEmail }}</template>
+          <template v-else>Copier l’email</template>
         </button>
       </div>
     </footer>
@@ -2089,6 +2128,18 @@ main {
   color: #be123c;
   font-size: 0.85rem;
   margin-bottom: 12px;
+}
+
+.fallback-mail-link {
+  background: none;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-left: 4px;
 }
 
 .form-success-box {
