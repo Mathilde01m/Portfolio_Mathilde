@@ -50,9 +50,10 @@ const contactForm = ref({
   email: '',
   subject: presetSubjects[0],
   message: '',
-  honeypot: ''
+  honeypot: false
 })
 const formStatus = ref('idle') // 'idle' | 'submitting' | 'success' | 'error'
+const formErrorDetail = ref('')
 
 const isCustomSubject = computed(() => {
   return contactForm.value.subject && !presetSubjects.includes(contactForm.value.subject)
@@ -105,39 +106,31 @@ const openFallbackMailClient = () => {
   window.location.href = `mailto:${address}?subject=${subject}&body=${body}`
 }
 
-const submitContactForm = async () => {
-  // Blocage anti-bot : champ piège rempli ou envoi trop rapide (< 2s)
+const submitContactForm = async (event) => {
+  // Blocage anti-bot : case piège cochée ou envoi trop rapide (< 2s)
   if (contactForm.value.honeypot || Date.now() - formLoadedAt < 2000) return
   formStatus.value = 'submitting'
+  formErrorDetail.value = ''
 
   try {
+    const formData = new FormData(event.target)
+
     const response = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json'
-      },
-      body: JSON.stringify({
-        access_key: web3formsAccessKey,
-        subject: `[Portfolio] ${contactForm.value.subject} — ${contactForm.value.name}`,
-        from_name: 'Portfolio Mathilde De Oliveira',
-        name: contactForm.value.name,
-        email: contactForm.value.email,
-        Sujet: contactForm.value.subject,
-        message: contactForm.value.message
-      })
+      body: formData
     })
 
     const result = await response.json()
     if (!response.ok || !result.success) {
-      throw new Error(result.message || 'Échec de l’envoi')
+      throw new Error(result.message || `Erreur serveur (${response.status})`)
     }
 
     formStatus.value = 'success'
     contactForm.value.name = ''
     contactForm.value.email = ''
     contactForm.value.message = ''
-  } catch {
+  } catch (err) {
+    formErrorDetail.value = err?.message || ''
     formStatus.value = 'error'
   }
 }
@@ -693,16 +686,25 @@ onUnmounted(() => {
 
             <form
               v-else
+              action="https://api.web3forms.com/submit"
+              method="POST"
               @submit.prevent="submitContactForm"
               class="contact-form"
             >
               <h3>Envoyer un message direct</h3>
 
-              <!-- Champ anti-spam invisible -->
+              <!-- Paramètres Web3Forms + anti-spam -->
+              <input type="hidden" name="access_key" :value="web3formsAccessKey" />
+              <input type="hidden" name="from_name" value="Portfolio Mathilde De Oliveira" />
+              <input
+                type="hidden"
+                name="subject"
+                :value="`[Portfolio] ${contactForm.subject} — ${contactForm.name}`"
+              />
               <input
                 v-model="contactForm.honeypot"
-                type="text"
-                name="website_url_trap"
+                type="checkbox"
+                name="botcheck"
                 style="display: none"
                 tabindex="-1"
                 autocomplete="off"
@@ -734,7 +736,7 @@ onUnmounted(() => {
 
               <div class="form-group">
                 <label for="contact-subject">Sujet de l'échange</label>
-                <select id="contact-subject" name="subject" v-model="contactForm.subject">
+                <select id="contact-subject" name="categorie" v-model="contactForm.subject">
                   <option v-if="isCustomSubject" :value="contactForm.subject">
                     {{ contactForm.subject }}
                   </option>
@@ -757,7 +759,7 @@ onUnmounted(() => {
               </div>
 
               <p v-if="formStatus === 'error'" class="form-error-msg">
-                L'envoi automatique a été bloqué par votre navigateur ou réseau.
+                {{ formErrorDetail || "L'envoi automatique a été bloqué par votre navigateur ou réseau." }}
                 <button
                   type="button"
                   class="fallback-mail-link"
