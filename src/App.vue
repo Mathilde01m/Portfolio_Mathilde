@@ -8,6 +8,10 @@ import {
   timelineItems
 } from './data/portfolioData.js'
 
+const userEmail = 'mathilde.deoliveira@icloud.com'
+const linkedinUrl = 'https://www.linkedin.com/in/mathilde-de-oliveira'
+const githubUrl = 'https://github.com/Mathilde01m'
+
 // Navigation multi-pages réactive ('home' | 'skills' | 'projects')
 const currentPage = ref('home')
 const activeSkillFilter = ref('all')
@@ -16,7 +20,20 @@ const activeProjectFilter = ref('all')
 
 const selectedProject = ref(null)
 const mobileMenuOpen = ref(false)
+const emailCopied = ref(false)
 const mouse = ref({ x: 600, y: 300 })
+
+const copyEmail = async () => {
+  try {
+    await navigator.clipboard.writeText(userEmail)
+    emailCopied.value = true
+    setTimeout(() => {
+      emailCopied.value = false
+    }, 2500)
+  } catch {
+    window.location.href = `mailto:${userEmail}`
+  }
+}
 
 const navigateTo = (page, anchorId = null) => {
   currentPage.value = page
@@ -46,10 +63,8 @@ const syncFromHash = () => {
   }
 }
 
-// Aperçu des 4 compétences clés sur la page d'accueil
 const featuredSkills = computed(() => allSkills.slice(0, 4))
 
-// Filtrage complet + recherche sur la page dédiée Compétences
 const filteredSkills = computed(() => {
   return allSkills.filter((skill) => {
     const matchesCategory =
@@ -64,10 +79,8 @@ const filteredSkills = computed(() => {
   })
 })
 
-// Aperçu des 4 projets phares sur l'accueil
 const featuredProjects = computed(() => projects.slice(0, 4))
 
-// Filtrage sur la page dédiée Réalisations
 const filteredProjects = computed(() => {
   if (activeProjectFilter.value === 'all') return projects
   return projects.filter((p) => p.category === activeProjectFilter.value)
@@ -139,7 +152,7 @@ onUnmounted(() => {
             :class="{ active: currentPage === 'projects' }"
             @click="navigateTo('projects')"
           >
-            Réalisations <span class="count-pill">10</span>
+            Réalisations <span class="count-pill">{{ String(projects.length).padStart(2, '0') }}</span>
           </button>
           <button class="nav-link-btn" @click="navigateTo('home', 'parcours')">
             Parcours
@@ -170,7 +183,7 @@ onUnmounted(() => {
       <div v-if="mobileMenuOpen" class="mobile-drawer">
         <button class="mobile-nav-item" @click="navigateTo('home')">Accueil</button>
         <button class="mobile-nav-item" @click="navigateTo('skills')">Toutes mes Compétences (10)</button>
-        <button class="mobile-nav-item" @click="navigateTo('projects')">Toutes mes Réalisations (10)</button>
+        <button class="mobile-nav-item" @click="navigateTo('projects')">Toutes mes Réalisations ({{ projects.length }})</button>
         <button class="mobile-nav-item" @click="navigateTo('home', 'parcours')">Parcours & Distinctions</button>
         <a
           href="/CV_Mathilde_De_Oliveira.pdf"
@@ -220,6 +233,18 @@ onUnmounted(() => {
               >
                 Télécharger mon CV <span aria-hidden="true">↓</span>
               </a>
+            </div>
+
+            <div class="social-row">
+              <a :href="linkedinUrl" target="_blank" rel="noopener noreferrer" class="social-chip">
+                LinkedIn ↗
+              </a>
+              <a :href="githubUrl" target="_blank" rel="noopener noreferrer" class="social-chip">
+                GitHub ↗
+              </a>
+              <button class="social-chip" @click="copyEmail">
+                {{ emailCopied ? '✓ Email copié !' : userEmail }}
+              </button>
             </div>
           </div>
 
@@ -324,7 +349,7 @@ onUnmounted(() => {
           </div>
 
           <button class="btn-secondary" @click="navigateTo('projects')">
-            Toutes les réalisations (10) ↗
+            Toutes les réalisations ({{ projects.length }}) ↗
           </button>
         </div>
 
@@ -399,19 +424,31 @@ onUnmounted(() => {
             <h2>Prête à piloter vos projets digitaux, Data/IA ou Santé.</h2>
             <p>
               Recherche d’une <strong>alternance (1 an) ou d’un stage de fin d’études jusqu’en septembre 2027</strong>
-              à Lyon ou en télétravail.
+              à Lyon ou en télétravail — également ouverte aux échanges autour de ma thèse MBA sur l'IA autonome et la robotique de secours.
             </p>
+            <div class="cta-links-row">
+              <a :href="linkedinUrl" target="_blank" rel="noopener noreferrer" class="social-chip">
+                LinkedIn : /in/mathilde-de-oliveira ↗
+              </a>
+              <a :href="githubUrl" target="_blank" rel="noopener noreferrer" class="social-chip">
+                GitHub : @Mathilde01m ↗
+              </a>
+            </div>
           </div>
+
           <div class="cta-actions">
-            <a href="mailto:contact@mathilde-deoliveira.fr" class="btn-primary">
-              Envoyer un email ↗
+            <a :href="`mailto:${userEmail}`" class="btn-primary">
+              Écrire un email ↗
             </a>
+            <button class="btn-secondary" @click="copyEmail">
+              {{ emailCopied ? '✓ Adresse copiée !' : 'Copier l’email' }}
+            </button>
             <a
               href="/CV_Mathilde_De_Oliveira.pdf"
               download="CV_Mathilde_De_Oliveira.pdf"
               class="btn-secondary"
             >
-              Télécharger mon CV (PDF) ↓
+              CV (PDF) ↓
             </a>
           </div>
         </div>
@@ -433,7 +470,6 @@ onUnmounted(() => {
           la science des données (LightGBM/XGBoost) et l'ingénierie IoT médicale.
         </p>
 
-        <!-- Barre de recherche + Filtres -->
         <div class="skills-toolbar">
           <input
             v-model="skillSearchQuery"
@@ -567,7 +603,13 @@ onUnmounted(() => {
     <!-- FOOTER -->
     <footer class="footer container">
       <span>© 2026 Mathilde De Oliveira — Portfolio Vue 3</span>
-      <span class="mono-label">LYON • IOMT • DATA & IA • DIGITAL PROJECT MANAGEMENT</span>
+      <div class="footer-links">
+        <a :href="linkedinUrl" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <span>•</span>
+        <a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span>•</span>
+        <a :href="`mailto:${userEmail}`">{{ userEmail }}</a>
+      </div>
     </footer>
 
     <!-- MODALE DÉTAIL PROJET -->
@@ -862,7 +904,7 @@ main {
   cursor: pointer;
 }
 
-/* Boutons */
+/* Boutons & Social Chips */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -910,6 +952,36 @@ main {
   border-color: var(--acid);
   background: #ffffff;
   transform: translateY(-2px);
+}
+
+.social-row, .cta-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.social-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(244, 63, 133, 0.2);
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.social-chip:hover {
+  color: var(--acid);
+  border-color: var(--acid);
+  background: #ffffff;
 }
 
 /* Vues Pages Dédiées */
@@ -1050,7 +1122,7 @@ main {
   color: var(--text-muted);
   font-size: 1.08rem;
   max-width: 60ch;
-  margin-bottom: 32px;
+  margin-bottom: 30px;
 }
 
 .hero-lead strong {
@@ -1398,7 +1470,7 @@ main {
   color: var(--text-muted);
 }
 
-/* Parcours (3 colonnes) */
+/* Parcours */
 .timeline-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1461,6 +1533,10 @@ main {
   box-shadow: 0 20px 50px rgba(244, 63, 133, 0.12);
 }
 
+.cta-content {
+  max-width: 620px;
+}
+
 .cta-content h2 {
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 2.8vw, 2.2rem);
@@ -1469,7 +1545,6 @@ main {
 
 .cta-content p {
   color: var(--text-muted);
-  max-width: 58ch;
 }
 
 .cta-actions {
@@ -1484,9 +1559,29 @@ main {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   color: var(--text-muted);
   font-size: 0.85rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.footer-links a:hover {
+  color: var(--acid);
 }
 
 /* Modales */

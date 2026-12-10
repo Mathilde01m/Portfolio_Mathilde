@@ -21,12 +21,12 @@ export const allSkills = [
   {
     id: 'data-ml',
     category: 'data',
-    tag: 'DATA & ML // 02',
+    tag: 'DATA, ML & AGENTS IA // 02',
     accent: '#9333EA',
-    title: 'Machine Learning & Modélisation Prédictive',
+    title: 'Machine Learning, Agents IA & MCP',
     level: 'Opérationnel',
-    desc: 'Ingénierie de variables temporelles, entraînement et calibration de modèles ensemblistes pour l’anticipation de pics de charge, l’épidémiologie et l’aide à la décision.',
-    tags: ['Python', 'LightGBM', 'XGBoost', 'Open Data Santé', 'Pandas / NumPy'],
+    desc: 'Conception d’agents IA locaux connectés à des outils temps réel (protocole MCP, APIs, scraping) et entraînement de modèles prédictifs pour l’aide à la décision.',
+    tags: ['Python', 'Agents IA & MCP', 'LightGBM & XGBoost', 'Web Scraping', 'Open Data'],
     span: 'col-span-1'
   },
   {
@@ -36,7 +36,7 @@ export const allSkills = [
     accent: '#00A8CC',
     title: 'IoT Médical & Capteurs Biométriques',
     level: 'Spécialisation MBA2',
-    desc: 'Prototypage de dispositifs connectés de télésuivi (SpO2, fréquence cardiaque, détection de chutes/malaises en EHPAD et suivi post-opératoire).',
+    desc: 'Prototypage de dispositifs connectés de télésuivi (SpO2, fréquence cardiaque, détection de malaises en EHPAD et suivi post-opératoire).',
     tags: ['ESP32 / Arduino', 'MAX30102 (SpO2)', 'MPU-6050', 'Wokwi', 'Architecture IoMT'],
     span: 'col-span-1'
   },
@@ -69,7 +69,7 @@ export const allSkills = [
     accent: '#00A8CC',
     title: 'Développement Web, Mobile iOS & APIs',
     level: 'Prototypage rapide',
-    desc: 'Création d’applications web et mobiles iOS (Moby, Moodly), tableaux de bord multi-rôles et APIs REST connectées à des bases de données.',
+    desc: 'Création d’applications web et mobiles (Moby, Moodly, NeoTravel, HEPHAESTUS), tableaux de bord multi-rôles et APIs REST connectées.',
     tags: ['Vue 3', 'React / TypeScript', 'Mobile iOS', 'Node.js / Express', 'Streamlit', 'SQLite'],
     span: 'col-span-2'
   },
@@ -120,10 +120,10 @@ export const allSkills = [
 ]
 
 export const projectFilters = [
-  { id: 'all', label: 'Tous les projets (10)' },
+  { id: 'all', label: 'Tous les projets (13)' },
   { id: 'iot', label: 'IoT Santé (03)' },
-  { id: 'data', label: 'Data & IA (03)' },
-  { id: 'digital', label: 'Web, Mobile & CRM (04)' }
+  { id: 'data', label: 'Data & IA (04)' },
+  { id: 'digital', label: 'Web, Mobile & Ops (06)' }
 ]
 
 export const projects = [
@@ -149,9 +149,30 @@ export const projects = [
     ]
   },
   {
+    id: 'hephaestus-ia',
+    category: 'data',
+    code: 'PRJ // 02 — AGENT IA & MCP',
+    title: 'Projet HEPHAESTUS — Agent IA d’Orientation',
+    subtitle: 'Assistant intelligent d’aide à la recherche d’études combinant un agent IA local et un système d’outils MCP temps réel.',
+    accent: '#9333EA',
+    repoUrl: 'https://github.com/Mathilde01m/HEPHAESTUS',
+    metrics: [
+      { value: 'Agent + MCP', label: 'Outils & APIs temps réel' },
+      { value: 'React + Python', label: 'Architecture Full-Stack' }
+    ],
+    stack: ['React', 'Python', 'Agent IA Local', 'MCP (Model Context Protocol)', 'Web Scraping', 'APIs Temps Réel'],
+    context: 'Faciliter l’orientation académique des étudiants en leur permettant d’interroger en langage naturel des données de formations actualisées en continu.',
+    architecture: 'Frontend conversationnel en React connecté à un backend Python orchestrant un agent IA local et un serveur d’outils MCP (Model Context Protocol) capable d’exécuter des requêtes API et du scraping ciblé en temps réel.',
+    deliverables: [
+      'Orchestration d’un agent IA local avec appels d’outils dynamiques (MCP)',
+      'Connecteurs de collecte temps réel (APIs éducatives & scraping)',
+      'Interface web réactive en React dédiée à l’exploration des cursus'
+    ]
+  },
+  {
     id: 'ehpad-malaise',
     category: 'iot',
-    code: 'PRJ // 02 — IOMT & GÉRIATRIE',
+    code: 'PRJ // 03 — IOMT & GÉRIATRIE',
     title: 'Détection de Malaises en EHPAD',
     subtitle: 'Système d’alerte connectée pour la surveillance préventive et la sécurité des résidents en établissement.',
     accent: '#00A8CC',
@@ -172,7 +193,7 @@ export const projects = [
   {
     id: 'post-op',
     category: 'iot',
-    code: 'PRJ // 03 — E-SANTÉ & SUIVI CHIRURGICAL',
+    code: 'PRJ // 04 — E-SANTÉ & SUIVI CHIRURGICAL',
     title: 'Monitoring Post-Opératoire',
     subtitle: 'Plateforme de suivi des constantes et de récupération patient après intervention chirurgicale.',
     accent: '#00A8CC',
@@ -193,7 +214,7 @@ export const projects = [
   {
     id: 'hackathon-elysee',
     category: 'data',
-    code: 'PRJ // 04 — HACKATHON ÉLYSÉE & OPEN DATA',
+    code: 'PRJ // 05 — HACKATHON ÉLYSÉE & OPEN DATA',
     title: 'Hackathon Élysée — Radar Épidémiologique COVID',
     subtitle: 'Interface temps réel connectée aux données publiques de l’État pour estimer les populations à risque et les besoins vaccinals.',
     accent: '#9333EA',
@@ -214,7 +235,7 @@ export const projects = [
   {
     id: 'sncf',
     category: 'data',
-    code: 'PRJ // 05 — DATA & MACHINE LEARNING',
+    code: 'PRJ // 06 — DATA & MACHINE LEARNING',
     title: 'SNCF — Anticipation des Pics d’Affluence',
     subtitle: 'Pipeline prédictif Machine Learning et application décisionnelle pour l’allocation des ressources en gare.',
     accent: '#9333EA',
@@ -234,7 +255,7 @@ export const projects = [
   {
     id: 'mba-ia',
     category: 'data',
-    code: 'PRJ // 06 — RECHERCHE & GOUVERNANCE IA',
+    code: 'PRJ // 07 — RECHERCHE & GOUVERNANCE IA',
     title: 'IA Autonome & Robotique de Secours',
     subtitle: 'Thèse exploratoire MBA (horizon 10 ans) & audit des risques liés aux agents IA autonomes.',
     accent: '#9333EA',
@@ -254,7 +275,7 @@ export const projects = [
   {
     id: 'pipline-crm',
     category: 'digital',
-    code: 'PRJ // 07 — PRODUIT & CRM SUR MESURE',
+    code: 'PRJ // 08 — PRODUIT & CRM SUR MESURE',
     title: 'Pipline — CRM Métier Sur Mesure',
     subtitle: 'Conception et développement d’un outil CRM personnalisé pour le suivi commercial et la gestion de pipeline.',
     accent: '#F43F85',
@@ -273,9 +294,51 @@ export const projects = [
     ]
   },
   {
+    id: 'moodly',
+    category: 'digital',
+    code: 'PRJ // 09 — APPLICATION, API & DATA',
+    title: 'Moodly — Écosystème Suivi Bien-Être',
+    subtitle: 'Application connectée couplée à une API REST dédiée et à un module d’analyse de données utilisateurs.',
+    accent: '#F43F85',
+    repoUrl: 'https://github.com/Mathilde01m/Moodly_COD',
+    metrics: [
+      { value: 'Full-Stack', label: 'App + API + Data' },
+      { value: 'UX Soignée', label: 'Suivi quotidien intuitif' }
+    ],
+    stack: ['Développement Applicatif', 'API REST', 'Structuration Data', 'UX/UI Design'],
+    context: 'Offrir une interface fluide et engageante permettant aux utilisateurs de suivre leur état émotionnel et d’en visualiser l’évolution dans le temps.',
+    architecture: 'Architecture modulaire séparant l’interface client, une API REST dédiée aux échanges de données et une couche de traitement analytique.',
+    deliverables: [
+      'Application interactive de saisie et visualisation',
+      'API backend structurée pour la gestion des entrées',
+      'Module d’exploitation et de synthèse des données'
+    ]
+  },
+  {
+    id: 'neotravel',
+    category: 'digital',
+    code: 'PRJ // 10 — PLATEFORME WEB & TOURISME',
+    title: 'NeoTravel — Planification de Voyages',
+    subtitle: 'Plateforme web conçue pour simplifier la découverte de destinations et l’organisation d’itinéraires.',
+    accent: '#F43F85',
+    repoUrl: 'https://github.com/Yioux37/Neotravel',
+    metrics: [
+      { value: 'Expérience UX', label: 'Parcours voyageur fluide' },
+      { value: 'Web App', label: 'Architecture collaborative' }
+    ],
+    stack: ['Développement Web', 'UX/UI Design', 'Intégration Frontend', 'Travail Collaboratif Git'],
+    context: 'Centraliser l’inspiration et la préparation de séjours au sein d’une interface web moderne, claire et responsive.',
+    architecture: 'Conception des parcours de recherche, structuration des fiches destinations et développement collaboratif via GitHub.',
+    deliverables: [
+      'Interface web responsive orientée découverte et planification',
+      'Parcours utilisateur ergonomique multi-écrans',
+      'Code source collaboratif versionné sur GitHub'
+    ]
+  },
+  {
     id: 'moby-ios',
     category: 'digital',
-    code: 'PRJ // 08 — MOBILE IOS & MOBILITÉ DURABLE',
+    code: 'PRJ // 11 — MOBILE IOS & MOBILITÉ DURABLE',
     title: 'Moby — App iPhone Recharge & Commerces Locaux',
     subtitle: 'Application iOS de localisation de bornes de recharge électrique couplée aux commerçants de proximité.',
     accent: '#F43F85',
@@ -296,7 +359,7 @@ export const projects = [
   {
     id: 'flunova',
     category: 'digital',
-    code: 'PRJ // 09 — PILOTAGE DIGITAL & OPS',
+    code: 'PRJ // 12 — PILOTAGE DIGITAL & OPS',
     title: 'Flunova — Refonte Web, SEO & Automatisations',
     subtitle: 'Pilotage digital à 360° pendant 13 mois au sein d’un bureau d’études thermiques.',
     accent: '#F43F85',
@@ -316,7 +379,7 @@ export const projects = [
   {
     id: 'com-handicap',
     category: 'digital',
-    code: 'PRJ // 10 — COMMUNICATION & IMPACT',
+    code: 'PRJ // 13 — COMMUNICATION & IMPACT',
     title: 'Concours National Com’Handicap — 2e Place',
     subtitle: 'Conception d’une campagne de communication créative et inclusive autour du handicap en entreprise.',
     accent: '#F43F85',
