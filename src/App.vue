@@ -131,9 +131,13 @@ onUnmounted(() => {
               <a href="#projets" class="btn-primary">
                 Explorer mes réalisations <span aria-hidden="true">↗</span>
               </a>
-              <button class="btn-secondary" @click="showVercelModal = true">
-                ▲ Déploiement Vue 3 & Vercel
-              </button>
+              <a
+                href="/CV_Mathilde_De_Oliveira.pdf"
+                download="CV_Mathilde_De_Oliveira.pdf"
+                class="btn-secondary"
+              >
+                Télécharger mon CV <span aria-hidden="true">↓</span>
+              </a>
             </div>
           </div>
 
@@ -336,12 +340,16 @@ onUnmounted(() => {
             </p>
           </div>
           <div class="cta-actions">
-            <a href="mailto:contact@mathilde-deoliveira.fr" class="btn-primary">
+            <a href="mailto:mathilde.deoliveira@icloud.com" class="btn-primary">
               Envoyer un email ↗
             </a>
-            <button class="btn-secondary" @click="showVercelModal = true">
-              Configuration Vercel
-            </button>
+            <a
+              href="/CV_Mathilde_De_Oliveira.pdf"
+              download="CV_Mathilde_De_Oliveira.pdf"
+              class="btn-secondary"
+            >
+              Télécharger mon CV (PDF) ↓
+            </a>
           </div>
         </div>
       </section>
