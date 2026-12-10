@@ -298,8 +298,8 @@ onUnmounted(() => {
             Parcours
           </button>
           <a
-            href="/CV_Mathilde_De_Oliveira.pdf"
-            download="CV_Mathilde_De_Oliveira.pdf"
+            href="/public/CV_Mathilde_De_Oliveira.pdf"
+            download="/public/CV_Mathilde_De_Oliveira.pdf"
             class="nav-pill"
           >
             CV PDF ↓
