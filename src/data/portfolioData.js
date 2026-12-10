@@ -267,7 +267,7 @@ export const projects = [
     category: 'data',
     code: 'PRJ // 05 — HACKATHON ÉLYSÉE & OPEN DATA',
     title: 'Hackathon Élysée — Radar Épidémiologique COVID',
-    subtitle: 'Interface temps réel connectée aux données publiques de l’État pour estimer les populations à risque et les besoins vaccinals.',
+    subtitle: 'Interface temps réel connectée aux données publiques de l’État pour estimer les populations à risque et les besoins vaccinaux.',
     accent: '#9333EA',
     repoUrl: 'https://github.com/Mathilde01m/Hackaton_elysee',
     metrics: [

@@ -25,15 +25,28 @@ const mobileMenuOpen = ref(false)
 const emailCopied = ref(false)
 const mouse = ref({ x: 600, y: 300 })
 
+const presetSubjects = [
+  'Opportunité Alternance / Stage (jusqu’à Sept. 2027)',
+  'Opportunité Alternance / Stage — Pilotage Digital & Com',
+  'Opportunité Alternance / Stage — Automatisation & Ops',
+  'Opportunité Alternance / Stage — Data & IA',
+  'Opportunité Alternance / Stage — IoT Santé & E-Santé',
+  'Échange autour de la thèse MBA (IA & Robotique de secours)'
+]
+
 // État du formulaire de contact intégré
 const contactForm = ref({
   name: '',
   email: '',
-  subject: 'Opportunité Alternance / Stage (jusqu’à Sept. 2027)',
+  subject: presetSubjects[0],
   message: '',
   honeypot: ''
 })
 const formStatus = ref('idle') // 'idle' | 'submitting' | 'success' | 'error'
+
+const isCustomSubject = computed(() => {
+  return contactForm.value.subject && !presetSubjects.includes(contactForm.value.subject)
+})
 
 const activeChallenge = computed(() => {
   return (
@@ -50,6 +63,12 @@ const challengeProjects = computed(() => {
 
 const discussChallenge = (topic) => {
   contactForm.value.subject = topic
+  navigateTo('home', 'contact')
+}
+
+const inquireProject = (project) => {
+  selectedProject.value = null
+  contactForm.value.subject = `Démo / Support projet — ${project.title}`
   navigateTo('home', 'contact')
 }
 
@@ -147,6 +166,36 @@ const filteredProjects = computed(() => {
   return projects.filter((p) => p.category === activeProjectFilter.value)
 })
 
+// Liste active pour la pagination dans la modale
+const modalProjectList = computed(() => {
+  if (
+    currentPage.value === 'projects' &&
+    filteredProjects.value.some((p) => p.id === selectedProject.value?.id)
+  ) {
+    return filteredProjects.value
+  }
+  return projects
+})
+
+const selectedProjectIndex = computed(() => {
+  if (!selectedProject.value) return -1
+  return modalProjectList.value.findIndex((p) => p.id === selectedProject.value.id)
+})
+
+const prevProject = () => {
+  const list = modalProjectList.value
+  if (!list.length || selectedProjectIndex.value === -1) return
+  const prevIdx = (selectedProjectIndex.value - 1 + list.length) % list.length
+  selectedProject.value = list[prevIdx]
+}
+
+const nextProject = () => {
+  const list = modalProjectList.value
+  if (!list.length || selectedProjectIndex.value === -1) return
+  const nextIdx = (selectedProjectIndex.value + 1) % list.length
+  selectedProject.value = list[nextIdx]
+}
+
 const handleMouseMove = (e) => {
   mouse.value = { x: e.clientX, y: e.clientY }
 }
@@ -155,6 +204,10 @@ const handleKeydown = (e) => {
   if (e.key === 'Escape') {
     selectedProject.value = null
     mobileMenuOpen.value = false
+  } else if (selectedProject.value && e.key === 'ArrowLeft') {
+    prevProject()
+  } else if (selectedProject.value && e.key === 'ArrowRight') {
+    nextProject()
   }
 }
 
@@ -388,53 +441,59 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div class="challenge-panel" :style="{ '--ch-accent': activeChallenge.accent }">
-          <div class="challenge-pitch">
-            <span class="mono-tag" :style="{ color: activeChallenge.accent }">
-              {{ activeChallenge.eyebrow }}
-            </span>
-            <h3>{{ activeChallenge.headline }}</h3>
-            <p>{{ activeChallenge.pitch }}</p>
+        <Transition name="slide-fade" mode="out-in">
+          <div
+            :key="activeChallenge.id"
+            class="challenge-panel"
+            :style="{ '--ch-accent': activeChallenge.accent }"
+          >
+            <div class="challenge-pitch">
+              <span class="mono-tag" :style="{ color: activeChallenge.accent }">
+                {{ activeChallenge.eyebrow }}
+              </span>
+              <h3>{{ activeChallenge.headline }}</h3>
+              <p>{{ activeChallenge.pitch }}</p>
 
-            <div class="challenge-kpi-banner">
-              <span class="mono-label" :style="{ color: activeChallenge.accent }">PREUVE D'IMPACT :</span>
-              <strong>{{ activeChallenge.highlightKpi }}</strong>
+              <div class="challenge-kpi-banner">
+                <span class="mono-label" :style="{ color: activeChallenge.accent }">PREUVE D'IMPACT :</span>
+                <strong>{{ activeChallenge.highlightKpi }}</strong>
+              </div>
+
+              <div class="challenge-actions">
+                <button
+                  class="btn-primary"
+                  @click="discussChallenge(activeChallenge.contactTopic)"
+                >
+                  Échanger sur cet enjeu ↓
+                </button>
+                <button class="btn-secondary" @click="navigateTo('skills')">
+                  Voir mes outils associés ↗
+                </button>
+              </div>
             </div>
 
-            <div class="challenge-actions">
-              <button
-                class="btn-primary"
-                @click="discussChallenge(activeChallenge.contactTopic)"
-              >
-                Échanger sur cet enjeu ↓
-              </button>
-              <button class="btn-secondary" @click="navigateTo('skills')">
-                Voir mes outils associés ↗
-              </button>
+            <div class="challenge-proofs">
+              <span class="mono-label proofs-title">3 RÉALISATIONS QUI LE PROUVENT (CLIQUER POUR INSPECTER) :</span>
+              <div class="mini-projects-list">
+                <article
+                  v-for="proj in challengeProjects"
+                  :key="proj.id"
+                  class="mini-project-card"
+                  @click="selectedProject = proj"
+                  tabindex="0"
+                  @keydown.enter="selectedProject = proj"
+                >
+                  <div class="mini-proj-head">
+                    <span class="mono-tag" :style="{ color: proj.accent }">{{ proj.code }}</span>
+                    <span class="mini-arrow">↗</span>
+                  </div>
+                  <h4>{{ proj.title }}</h4>
+                  <p>{{ proj.subtitle }}</p>
+                </article>
+              </div>
             </div>
           </div>
-
-          <div class="challenge-proofs">
-            <span class="mono-label proofs-title">3 RÉALISATIONS QUI LE PROUVENT (CLIQUER POUR INSPECTER) :</span>
-            <div class="mini-projects-list">
-              <article
-                v-for="proj in challengeProjects"
-                :key="proj.id"
-                class="mini-project-card"
-                @click="selectedProject = proj"
-                tabindex="0"
-                @keydown.enter="selectedProject = proj"
-              >
-                <div class="mini-proj-head">
-                  <span class="mono-tag" :style="{ color: proj.accent }">{{ proj.code }}</span>
-                  <span class="mini-arrow">↗</span>
-                </div>
-                <h4>{{ proj.title }}</h4>
-                <p>{{ proj.subtitle }}</p>
-              </article>
-            </div>
-          </div>
-        </div>
+        </Transition>
       </section>
 
       <!-- APERÇU COMPÉTENCES -->
@@ -638,23 +697,11 @@ onUnmounted(() => {
               <div class="form-group">
                 <label for="contact-subject">Sujet de l'échange</label>
                 <select id="contact-subject" v-model="contactForm.subject">
-                  <option value="Opportunité Alternance / Stage (jusqu’à Sept. 2027)">
-                    Opportunité Alternance / Stage (jusqu’à Sept. 2027)
+                  <option v-if="isCustomSubject" :value="contactForm.subject">
+                    {{ contactForm.subject }}
                   </option>
-                  <option value="Opportunité Alternance / Stage — Pilotage Digital & Com">
-                    Opportunité — Pilotage Digital & Communication
-                  </option>
-                  <option value="Opportunité Alternance / Stage — Automatisation & Ops">
-                    Opportunité — Automatisation & Opérations
-                  </option>
-                  <option value="Opportunité Alternance / Stage — Data & IA">
-                    Opportunité — Data, Machine Learning & Agents IA
-                  </option>
-                  <option value="Opportunité Alternance / Stage — IoT Santé & E-Santé">
-                    Opportunité — IoT Médical & E-Santé
-                  </option>
-                  <option value="Échange autour de la thèse MBA (IA & Robotique de secours)">
-                    Échange autour de la thèse MBA (IA & Robotique de secours)
+                  <option v-for="subj in presetSubjects" :key="subj" :value="subj">
+                    {{ subj }}
                   </option>
                 </select>
               </div>
@@ -843,52 +890,91 @@ onUnmounted(() => {
       </div>
     </footer>
 
-    <!-- MODALE DÉTAIL PROJET -->
-    <div v-if="selectedProject" class="modal-backdrop" @click.self="selectedProject = null">
-      <div class="modal-panel" role="dialog" aria-modal="true">
-        <div class="modal-header">
-          <span class="mono-tag" :style="{ color: selectedProject.accent }">{{ selectedProject.code }}</span>
-          <button class="close-btn" @click="selectedProject = null" aria-label="Fermer">✕</button>
-        </div>
-
-        <h3 class="modal-title">{{ selectedProject.title }}</h3>
-        <p class="modal-sub">{{ selectedProject.subtitle }}</p>
-
-        <div class="modal-body">
-          <div class="modal-block">
-            <h4>Contexte & Enjeu</h4>
-            <p>{{ selectedProject.context }}</p>
+    <!-- MODALE DÉTAIL PROJET AVEC PAGINATION & BOUTONS D'ACTION -->
+    <Transition name="modal-fade">
+      <div v-if="selectedProject" class="modal-backdrop" @click.self="selectedProject = null">
+        <div class="modal-panel" role="dialog" aria-modal="true">
+          <div class="modal-header">
+            <span class="mono-tag" :style="{ color: selectedProject.accent }">{{ selectedProject.code }}</span>
+            <div class="modal-header-right">
+              <span class="modal-counter">
+                {{ String(selectedProjectIndex + 1).padStart(2, '0') }} / {{ String(modalProjectList.length).padStart(2, '0') }}
+              </span>
+              <button class="close-btn" @click="selectedProject = null" aria-label="Fermer">✕</button>
+            </div>
           </div>
 
-          <div class="modal-block">
-            <h4>Architecture & Méthodologie</h4>
-            <p>{{ selectedProject.architecture }}</p>
-          </div>
+          <Transition name="slide-fade" mode="out-in">
+            <div :key="selectedProject.id">
+              <h3 class="modal-title">{{ selectedProject.title }}</h3>
+              <p class="modal-sub">{{ selectedProject.subtitle }}</p>
 
-          <div class="modal-block">
-            <h4>Livrables Clés</h4>
-            <ul class="deliverables-list">
-              <li v-for="item in selectedProject.deliverables" :key="item">{{ item }}</li>
-            </ul>
-          </div>
-        </div>
+              <div class="modal-body">
+                <div class="modal-block">
+                  <h4>Contexte & Enjeu</h4>
+                  <p>{{ selectedProject.context }}</p>
+                </div>
 
-        <div class="tag-cloud">
-          <span v-for="t in selectedProject.stack" :key="t" class="tech-chip">{{ t }}</span>
-        </div>
+                <div class="modal-block">
+                  <h4>Architecture & Méthodologie</h4>
+                  <p>{{ selectedProject.architecture }}</p>
+                </div>
 
-        <div v-if="selectedProject.repoUrl" class="modal-actions">
-          <a
-            :href="selectedProject.repoUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-primary"
-          >
-            Voir le dépôt sur GitHub ↗
-          </a>
+                <div class="modal-block">
+                  <h4>Livrables Clés</h4>
+                  <ul class="deliverables-list">
+                    <li v-for="item in selectedProject.deliverables" :key="item">{{ item }}</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="tag-cloud">
+                <span v-for="t in selectedProject.stack" :key="t" class="tech-chip">{{ t }}</span>
+              </div>
+
+              <!-- Barre d'actions + Navigation Précédent / Suivant -->
+              <div class="modal-footer-nav">
+                <div class="modal-primary-cta">
+                  <a
+                    v-if="selectedProject.repoUrl"
+                    :href="selectedProject.repoUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-primary"
+                  >
+                    Voir le dépôt sur GitHub ↗
+                  </a>
+                  <button
+                    v-else
+                    class="btn-primary"
+                    @click="inquireProject(selectedProject)"
+                  >
+                    Demander une démo / le support ↓
+                  </button>
+                </div>
+
+                <div class="modal-pagination" role="group" aria-label="Navigation entre projets">
+                  <button
+                    class="btn-page-nav"
+                    @click="prevProject"
+                    title="Projet précédent (Flèche gauche)"
+                  >
+                    ← Précédent
+                  </button>
+                  <button
+                    class="btn-page-nav"
+                    @click="nextProject"
+                    title="Projet suivant (Flèche droite)"
+                  >
+                    Suivant →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </Transition>
         </div>
       </div>
-    </div>
+    </Transition>
   </div>
 </template>
 
@@ -942,6 +1028,32 @@ body {
 
 main {
   flex: 1;
+}
+
+/* Transitions Vue */
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 0.22s ease;
+}
+
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+
+.slide-fade-enter-active,
+.slide-fade-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.slide-fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.slide-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
 }
 
 .bg-grid {
@@ -2043,7 +2155,7 @@ main {
   color: var(--acid);
 }
 
-/* Modales */
+/* Modales & Pagination */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -2060,7 +2172,7 @@ main {
   background: #ffffff;
   border: 1px solid rgba(244, 63, 133, 0.25);
   border-radius: 22px;
-  max-width: 660px;
+  max-width: 680px;
   width: 100%;
   max-height: 88vh;
   overflow-y: auto;
@@ -2072,7 +2184,24 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 12px;
+}
+
+.modal-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-counter {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(0, 168, 204, 0.08);
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
 .close-btn {
@@ -2084,6 +2213,11 @@ main {
   border-radius: 50%;
   cursor: pointer;
   font-weight: 700;
+  transition: background 0.2s;
+}
+
+.close-btn:hover {
+  background: rgba(244, 63, 133, 0.16);
 }
 
 .modal-title {
@@ -2124,8 +2258,40 @@ main {
   margin-bottom: 4px;
 }
 
-.modal-actions {
-  margin-top: 22px;
+.modal-footer-nav {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(244, 63, 133, 0.15);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.modal-pagination {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-page-nav {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0, 168, 204, 0.3);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.btn-page-nav:hover {
+  border-color: var(--acid);
+  color: var(--acid);
+  background: rgba(244, 63, 133, 0.05);
 }
 
 /* Responsive */
@@ -2163,6 +2329,19 @@ main {
   .contact-layout,
   .challenge-panel {
     padding: 24px;
+  }
+
+  .modal-footer-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .modal-primary-cta .btn-primary {
+    width: 100%;
+  }
+
+  .modal-pagination {
+    justify-content: space-between;
   }
 }
 </style>
