@@ -114,7 +114,7 @@ const submitContactForm = () => {
 
   // Injection dynamique de l'URL au clic (invisible pour les scrapers)
   // Une fois activé, tu pourras remplacer getDecodedEmail() par le code aléatoire reçu par mail
-  contactFormRef.value.action = `https://formsubmit.co/${getDecodedEmail()}`
+  contactFormRef.value.action = `https://formsubmit.co/749cef342fd6e94b93be490809c52407`
 
   // Mode activation (nouvel onglet visible pour valider le premier captcha FormSubmit)
   if (contactFormRef.value.target === '_blank') {
