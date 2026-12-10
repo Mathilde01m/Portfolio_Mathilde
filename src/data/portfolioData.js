@@ -1,3 +1,54 @@
+export const recruiterChallenges = [
+  {
+    id: 'pilotage-com',
+    label: 'Pilotage Digital & Com',
+    eyebrow: 'ENJEU // VISIBILITÉ, PRODUIT & COMMUNICATION',
+    accent: '#F43F85',
+    headline: 'Structurer votre stratégie digitale, piloter vos refontes et fédérer vos audiences.',
+    pitch:
+      'De la reconstruction complète d’un site pénalisé jusqu’au Top 5–10 Google France à la conception de campagnes primées au niveau national (2e place Com’Handicap), je pilote vos projets web et éditoriaux en méthode Agile.',
+    highlightKpi: 'Top 5–10 SEO France & 2e prix national Com’Handicap',
+    contactTopic: 'Opportunité Alternance / Stage — Pilotage Digital & Com',
+    projectIds: ['flunova', 'com-handicap', 'neotravel']
+  },
+  {
+    id: 'ops-automation',
+    label: 'Automatisation & Ops',
+    eyebrow: 'ENJEU // PRODUCTIVITÉ & OUTILS MÉTIER',
+    accent: '#F43F85',
+    headline: 'Éliminer les tâches répétitives et fluidifier vos processus internes.',
+    pitch:
+      'J’identifie les goulets d’étranglement opérationnels pour concevoir des outils métier sur mesure (CRM, intranets) et des workflows automatisés (Make, Webhooks) qui réduisent drastiquement le temps de traitement administratif.',
+    highlightKpi: '÷ 5 sur le temps de vérification dossier (-80 %)',
+    contactTopic: 'Opportunité Alternance / Stage — Automatisation & Ops',
+    projectIds: ['flunova', 'pipline-crm', 'moodly']
+  },
+  {
+    id: 'data-ai',
+    label: 'Data, ML & Agents IA',
+    eyebrow: 'ENJEU // PRÉDICTION, IA APPLIQUÉE & GOUVERNANCE',
+    accent: '#9333EA',
+    headline: 'Transformer vos données en prédictions fiables et en assistants intelligents.',
+    pitch:
+      'Je développe des pipelines prédictifs (LightGBM, XGBoost), des interfaces décisionnelles et des agents IA connectés à des données temps réel (MCP), tout en cadrant les risques opérationnels et éthiques.',
+    highlightKpi: 'Modèles ensemblistes & Agents IA connectés (MCP)',
+    contactTopic: 'Opportunité Alternance / Stage — Data & IA',
+    projectIds: ['hephaestus-ia', 'sncf', 'mba-ia']
+  },
+  {
+    id: 'iot-health',
+    label: 'IoT Médical & E-Santé',
+    eyebrow: 'ENJEU // DISPOSITIFS CONNECTÉS & PARCOURS DE SOIN',
+    accent: '#00A8CC',
+    headline: 'Prototyper et piloter des solutions connectées au service des patients et soignants.',
+    pitch:
+      'Spécialisée en MBA2 IoMT à Epitech, je relie les besoins cliniques à l’ingénierie embarquée (ESP32, capteurs biométriques, télémétrie MQTT/BLE) pour concevoir des plateformes de télésuivi intuitives.',
+    highlightKpi: 'Prototypage complet capteur biométrique → interface clinique',
+    contactTopic: 'Opportunité Alternance / Stage — IoT Santé & E-Santé',
+    projectIds: ['respiralien', 'ehpad-malaise', 'post-op']
+  }
+]
+
 export const skillFilters = [
   { id: 'all', label: 'Toutes les compétences (10)' },
   { id: 'pilotage', label: 'Pilotage & Stratégie' },
@@ -197,7 +248,7 @@ export const projects = [
     title: 'Monitoring Post-Opératoire',
     subtitle: 'Plateforme de suivi des constantes et de récupération patient après intervention chirurgicale.',
     accent: '#00A8CC',
-    repoUrl: 'https://github.com/imene-pgd/monitoring-post-operatoire',
+    repoUrl: 'https://github.com/Mathilde01m/monitoring-post-operatoire',
     metrics: [
       { value: 'Suivi Continu', label: 'Constantes vitales' },
       { value: 'Sécurisé', label: 'Parcours ambulatoire' }
