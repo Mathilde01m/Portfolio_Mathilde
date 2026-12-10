@@ -139,7 +139,7 @@ onUnmounted(() => {
             :class="{ active: currentPage === 'projects' }"
             @click="navigateTo('projects')"
           >
-            Réalisations <span class="count-pill">05</span>
+            Réalisations <span class="count-pill">10</span>
           </button>
           <button class="nav-link-btn" @click="navigateTo('home', 'parcours')">
             Parcours
@@ -170,7 +170,7 @@ onUnmounted(() => {
       <div v-if="mobileMenuOpen" class="mobile-drawer">
         <button class="mobile-nav-item" @click="navigateTo('home')">Accueil</button>
         <button class="mobile-nav-item" @click="navigateTo('skills')">Toutes mes Compétences (10)</button>
-        <button class="mobile-nav-item" @click="navigateTo('projects')">Toutes mes Réalisations (05)</button>
+        <button class="mobile-nav-item" @click="navigateTo('projects')">Toutes mes Réalisations (10)</button>
         <button class="mobile-nav-item" @click="navigateTo('home', 'parcours')">Parcours & Distinctions</button>
         <a
           href="/CV_Mathilde_De_Oliveira.pdf"
@@ -281,7 +281,7 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- APERÇU COMPÉTENCES + BOUTON VERS PAGE DÉDIÉE -->
+      <!-- APERÇU COMPÉTENCES -->
       <section class="section container">
         <div class="section-head">
           <div>
@@ -315,7 +315,7 @@ onUnmounted(() => {
         </div>
       </section>
 
-      <!-- APERÇU RÉALISATIONS + BOUTON VERS PAGE DÉDIÉE -->
+      <!-- APERÇU RÉALISATIONS -->
       <section class="section container">
         <div class="section-head">
           <div>
@@ -324,7 +324,7 @@ onUnmounted(() => {
           </div>
 
           <button class="btn-secondary" @click="navigateTo('projects')">
-            Toutes les réalisations (05) ↗
+            Toutes les réalisations (10) ↗
           </button>
         </div>
 
@@ -502,8 +502,8 @@ onUnmounted(() => {
           Mes <span class="text-cyan">réalisations</span> & <span class="text-acid">projets</span>
         </h1>
         <p class="page-lead">
-          Des dispositifs médicaux connectés aux modèles prédictifs SNCF, en passant par la refonte
-          digitale de Flunova et ma 2e place nationale au concours Com'Handicap.
+          Des dispositifs médicaux connectés aux modèles prédictifs SNCF et Hackathon Élysée,
+          en passant par le CRM Pipline, l'app iOS Moby, la refonte Flunova et ma 2e place au concours Com'Handicap.
         </p>
 
         <div class="filter-bar" role="tablist">
@@ -602,6 +602,17 @@ onUnmounted(() => {
 
         <div class="tag-cloud">
           <span v-for="t in selectedProject.stack" :key="t" class="tech-chip">{{ t }}</span>
+        </div>
+
+        <div v-if="selectedProject.repoUrl" class="modal-actions">
+          <a
+            :href="selectedProject.repoUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary"
+          >
+            Voir le dépôt sur GitHub ↗
+          </a>
         </div>
       </div>
     </div>
@@ -1387,7 +1398,7 @@ main {
   color: var(--text-muted);
 }
 
-/* Parcours (3 colonnes : Expérience, Formation, Prix Com'Handicap) */
+/* Parcours (3 colonnes) */
 .timeline-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1557,6 +1568,10 @@ main {
 
 .deliverables-list li {
   margin-bottom: 4px;
+}
+
+.modal-actions {
+  margin-top: 22px;
 }
 
 /* Responsive */

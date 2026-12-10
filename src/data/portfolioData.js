@@ -3,7 +3,7 @@ export const skillFilters = [
   { id: 'pilotage', label: 'Pilotage & Stratégie' },
   { id: 'data', label: 'Data, IA & Automatisation' },
   { id: 'iot', label: 'IoT Santé & Embarqué' },
-  { id: 'dev', label: 'Web, Cloud & SEO' }
+  { id: 'dev', label: 'Web, Mobile & SEO' }
 ]
 
 export const allSkills = [
@@ -25,8 +25,8 @@ export const allSkills = [
     accent: '#9333EA',
     title: 'Machine Learning & Modélisation Prédictive',
     level: 'Opérationnel',
-    desc: 'Ingénierie de variables temporelles, entraînement et calibration de modèles ensemblistes pour l’anticipation de pics de charge et l’aide à la décision opérationnelle.',
-    tags: ['Python', 'LightGBM', 'XGBoost', 'Scikit-Learn', 'Pandas / NumPy'],
+    desc: 'Ingénierie de variables temporelles, entraînement et calibration de modèles ensemblistes pour l’anticipation de pics de charge, l’épidémiologie et l’aide à la décision.',
+    tags: ['Python', 'LightGBM', 'XGBoost', 'Open Data Santé', 'Pandas / NumPy'],
     span: 'col-span-1'
   },
   {
@@ -36,19 +36,19 @@ export const allSkills = [
     accent: '#00A8CC',
     title: 'IoT Médical & Capteurs Biométriques',
     level: 'Spécialisation MBA2',
-    desc: 'Prototypage de dispositifs connectés de télésuivi (SpO2, fréquence cardiaque, actimétrie), simulation matérielle et architecture de collecte temps réel.',
+    desc: 'Prototypage de dispositifs connectés de télésuivi (SpO2, fréquence cardiaque, détection de chutes/malaises en EHPAD et suivi post-opératoire).',
     tags: ['ESP32 / Arduino', 'MAX30102 (SpO2)', 'MPU-6050', 'Wokwi', 'Architecture IoMT'],
     span: 'col-span-1'
   },
   {
     id: 'automation-ops',
     category: 'data',
-    tag: 'LOW-CODE & OPS // 04',
+    tag: 'LOW-CODE & CRM // 04',
     accent: '#F43F85',
-    title: 'Automatisation de Workflows & Intranets',
+    title: 'Automatisation de Workflows, CRM & Intranets',
     level: 'Avancé',
-    desc: 'Conception d’outils métier sur-mesure et automatisation de vérifications documentaires divisant par 5 le temps de traitement administratif.',
-    tags: ['Make', 'Webhooks & API REST', 'Google Workspace Low-Code', 'Bases de données', 'Intranet'],
+    desc: 'Conception de CRM sur mesure (Pipline), d’outils métier et de workflows automatisés divisant par 5 le temps de traitement administratif.',
+    tags: ['CRM Sur Mesure', 'Make', 'Webhooks & API REST', 'Google Workspace Low-Code', 'Intranet'],
     span: 'col-span-2'
   },
   {
@@ -67,10 +67,10 @@ export const allSkills = [
     category: 'dev',
     tag: 'DÉVELOPPEMENT // 06',
     accent: '#00A8CC',
-    title: 'Développement Web Frontend & Backend',
+    title: 'Développement Web, Mobile iOS & APIs',
     level: 'Prototypage rapide',
-    desc: 'Création d’applications web interactives, tableaux de bord multi-rôles et APIs REST connectées à des bases de données relationnelles.',
-    tags: ['Vue 3', 'React', 'TypeScript', 'Node.js / Express', 'Streamlit', 'SQLite'],
+    desc: 'Création d’applications web et mobiles iOS (Moby, Moodly), tableaux de bord multi-rôles et APIs REST connectées à des bases de données.',
+    tags: ['Vue 3', 'React / TypeScript', 'Mobile iOS', 'Node.js / Express', 'Streamlit', 'SQLite'],
     span: 'col-span-2'
   },
   {
@@ -120,10 +120,10 @@ export const allSkills = [
 ]
 
 export const projectFilters = [
-  { id: 'all', label: 'Tous les projets (05)' },
-  { id: 'iot', label: 'IoT Santé' },
-  { id: 'data', label: 'Data & IA' },
-  { id: 'digital', label: 'Digital & Ops' }
+  { id: 'all', label: 'Tous les projets (10)' },
+  { id: 'iot', label: 'IoT Santé (03)' },
+  { id: 'data', label: 'Data & IA (03)' },
+  { id: 'digital', label: 'Web, Mobile & CRM (04)' }
 ]
 
 export const projects = [
@@ -134,11 +134,12 @@ export const projects = [
     title: 'RespiraLien — Télésuivi BPCO à Domicile',
     subtitle: 'Écosystème IoT médical de bout en bout pour le suivi des patients atteints de bronchopneumopathie chronique.',
     accent: '#00A8CC',
+    repoUrl: 'https://github.com/NathanBvn/Projet1_Sp-_Sant-_MBA2',
     metrics: [
       { value: 'Temps Réel', label: 'Télémétrie MQTT' },
       { value: '3 Rôles', label: 'Patient / Médecin / Aidant' }
     ],
-    stack: ['ESP32', 'MAX30102 & MPU-6050', 'MQTT', 'Node.js / Express', 'React / TypeScript', 'Tailwind CSS'],
+    stack: ['ESP32', 'MAX30102 & MPU-6050', 'MQTT', 'Node.js / Express', 'React / TypeScript'],
     context: 'Concevoir et démontrer un dispositif connecté capable de détecter précocement les signes de décompensation respiratoire chez les patients BPCO à domicile.',
     architecture: 'Simulation matérielle sur Wokwi couplant un microcontrôleur ESP32 aux capteurs optiques SpO2/FC (MAX30102) et accéléromètre (MPU-6050), envoi via broker MQTT vers un backend Node.js/Express alimentant un tableau de bord multi-vues.',
     deliverables: [
@@ -148,9 +149,72 @@ export const projects = [
     ]
   },
   {
+    id: 'ehpad-malaise',
+    category: 'iot',
+    code: 'PRJ // 02 — IOMT & GÉRIATRIE',
+    title: 'Détection de Malaises en EHPAD',
+    subtitle: 'Système d’alerte connectée pour la surveillance préventive et la sécurité des résidents en établissement.',
+    accent: '#00A8CC',
+    repoUrl: 'https://github.com/Mathilde01m/Detection_malaise_EHPAD',
+    metrics: [
+      { value: 'Alerte < 2s', label: 'Détection d’anomalie' },
+      { value: 'EHPAD', label: 'Aide aux soignants' }
+    ],
+    stack: ['IoT Santé', 'Capteurs Inertiels & Cardio', 'Alerting Temps Réel', 'Prototypage'],
+    context: 'Réduire le délai d’intervention du personnel soignant en EHPAD lors de chutes ou de malaises brutaux chez les résidents.',
+    architecture: 'Acquisition continue des paramètres physiologiques et de mouvement, détection de seuils critiques et remontée instantanée d’alertes vers le poste de soins.',
+    deliverables: [
+      'Logique de détection de malaise et filtrage des faux positifs',
+      'Système de notification prioritaire pour les équipes soignantes',
+      'Démonstrateur fonctionnel orienté terrain'
+    ]
+  },
+  {
+    id: 'post-op',
+    category: 'iot',
+    code: 'PRJ // 03 — E-SANTÉ & SUIVI CHIRURGICAL',
+    title: 'Monitoring Post-Opératoire',
+    subtitle: 'Plateforme de suivi des constantes et de récupération patient après intervention chirurgicale.',
+    accent: '#00A8CC',
+    repoUrl: 'https://github.com/imene-pgd/monitoring-post-operatoire',
+    metrics: [
+      { value: 'Suivi Continu', label: 'Constantes vitales' },
+      { value: 'Sécurisé', label: 'Parcours ambulatoire' }
+    ],
+    stack: ['IoT Médical', 'Data Santé', 'Interface Clinique', 'Télémétrie'],
+    context: 'Sécuriser le retour à domicile après chirurgie en permettant aux équipes médicales de suivre l’évolution des paramètres vitaux du patient.',
+    architecture: 'Centralisation des mesures biométriques post-opératoires, visualisation des tendances de récupération et déclenchement d’alertes en cas de complication.',
+    deliverables: [
+      'Tableau de bord de suivi des constantes post-opératoires',
+      'Indicateurs d’évolution et seuils de vigilance clinique',
+      'Architecture collaborative orientée parcours de soin'
+    ]
+  },
+  {
+    id: 'hackathon-elysee',
+    category: 'data',
+    code: 'PRJ // 04 — HACKATHON ÉLYSÉE & OPEN DATA',
+    title: 'Hackathon Élysée — Radar Épidémiologique COVID',
+    subtitle: 'Interface temps réel connectée aux données publiques de l’État pour estimer les populations à risque et les besoins vaccinals.',
+    accent: '#9333EA',
+    repoUrl: 'https://github.com/Mathilde01m/Hackaton_elysee',
+    metrics: [
+      { value: 'Live Data', label: 'Flux Open Data État' },
+      { value: 'Santé Publique', label: 'Scoring vulnérabilité' }
+    ],
+    stack: ['Open Data Gouvernement', 'Python / Data', 'Visualisation Temps Réel', 'Scoring Risque'],
+    context: 'Exploiter en direct les jeux de données officiels de l’État afin d’offrir une lecture territoriale des personnes vulnérables au COVID-19 et d’anticiper les besoins en vaccination.',
+    architecture: 'Connexion aux APIs et jeux de données publics nationaux, croisement démographique et sanitaire pour modéliser les zones prioritaires et restituer une interface cartographique/analytique en direct.',
+    deliverables: [
+      'Pipeline d’ingestion en direct des données officielles de l’État',
+      'Modèle d’estimation des populations sensibles et besoins vaccinaux',
+      'Interface décisionnelle de pilotage sanitaire'
+    ]
+  },
+  {
     id: 'sncf',
     category: 'data',
-    code: 'PRJ // 02 — DATA & MACHINE LEARNING',
+    code: 'PRJ // 05 — DATA & MACHINE LEARNING',
     title: 'SNCF — Anticipation des Pics d’Affluence',
     subtitle: 'Pipeline prédictif Machine Learning et application décisionnelle pour l’allocation des ressources en gare.',
     accent: '#9333EA',
@@ -168,29 +232,9 @@ export const projects = [
     ]
   },
   {
-    id: 'flunova',
-    category: 'digital',
-    code: 'PRJ // 03 — PILOTAGE DIGITAL & OPS',
-    title: 'Flunova — Refonte Web, SEO & Automatisations',
-    subtitle: 'Pilotage digital à 360° pendant 13 mois au sein d’un bureau d’études thermiques.',
-    accent: '#F43F85',
-    metrics: [
-      { value: '15 → 3 min', label: 'Vérification dossier (-80 %)' },
-      { value: 'Top 5–10', label: 'Positions Google France' }
-    ],
-    stack: ['WordPress / OVH', 'Wordfence', 'Make & Webhooks', 'SEO / SEA', 'Google Low-Code'],
-    context: 'Reconstruction d’urgence du site piraté dès la première semaine, sortie d’une pénalité Google de 6 mois et automatisation des processus internes.',
-    architecture: 'Sécurisation serveur OVH/Wordfence, refonte UX/SEO complète, création d’un intranet copropriétés et automatisation des contrôles clients via Make et webhooks.',
-    deliverables: [
-      'Sortie de pénalité Google et classement Top 5–10 France',
-      'Workflow Make divisant par 5 le temps de contrôle documentaire',
-      'Formation de la direction et pilotage hebdomadaire'
-    ]
-  },
-  {
     id: 'mba-ia',
     category: 'data',
-    code: 'PRJ // 04 — RECHERCHE & GOUVERNANCE IA',
+    code: 'PRJ // 06 — RECHERCHE & GOUVERNANCE IA',
     title: 'IA Autonome & Robotique de Secours',
     subtitle: 'Thèse exploratoire MBA (horizon 10 ans) & audit des risques liés aux agents IA autonomes.',
     accent: '#9333EA',
@@ -208,9 +252,71 @@ export const projects = [
     ]
   },
   {
+    id: 'pipline-crm',
+    category: 'digital',
+    code: 'PRJ // 07 — PRODUIT & CRM SUR MESURE',
+    title: 'Pipline — CRM Métier Sur Mesure',
+    subtitle: 'Conception et développement d’un outil CRM personnalisé pour le suivi commercial et la gestion de pipeline.',
+    accent: '#F43F85',
+    repoUrl: 'https://github.com/Mathilde01m/pipline',
+    metrics: [
+      { value: '100 % Custom', label: 'Architecture dédiée' },
+      { value: 'Pipeline Ops', label: 'Suivi leads & clients' }
+    ],
+    stack: ['Développement Web', 'Architecture Base de Données', 'UX Métier', 'Gestion de Pipeline'],
+    context: 'Remplacer les suivis dispersés par une interface CRM légère, ergonomique et adaptée aux processus réels de prospection et de suivi client.',
+    architecture: 'Modélisation des étapes du cycle de vente, création des vues de suivi par statut, gestion des fiches contacts et automatisation des relances.',
+    deliverables: [
+      'Interface de gestion de pipeline commercial visuel',
+      'Base de données structurée des prospects et opportunités',
+      'Parcours utilisateur optimisé pour la productivité quotidienne'
+    ]
+  },
+  {
+    id: 'moby-ios',
+    category: 'digital',
+    code: 'PRJ // 08 — MOBILE IOS & MOBILITÉ DURABLE',
+    title: 'Moby — App iPhone Recharge & Commerces Locaux',
+    subtitle: 'Application iOS de localisation de bornes de recharge électrique couplée aux commerçants de proximité.',
+    accent: '#F43F85',
+    repoUrl: 'https://github.com/Mathilde01m/Moby',
+    metrics: [
+      { value: 'iOS / iPhone', label: 'Application mobile' },
+      { value: 'Local + EV', label: 'Synergie commerçants' }
+    ],
+    stack: ['iOS Mobile', 'Géolocalisation', 'Écomobilité', 'Partenariats Locaux', 'UX Mobile'],
+    context: 'Valoriser le temps d’attente lors de la recharge d’un véhicule électrique en connectant les conducteurs aux commerçants partenaires situés à proximité immédiate.',
+    architecture: 'Détection géographique des points de charge disponibles sur iPhone, couplage avec une carte interactive des commerces alentours et offres dédiées pendant le temps de charge.',
+    deliverables: [
+      'Application iPhone de recherche et navigation vers bornes EV',
+      'Module de mise en avant des commerçants de proximité',
+      'Expérience mobile pensée pour l’usage en mobilité'
+    ]
+  },
+  {
+    id: 'flunova',
+    category: 'digital',
+    code: 'PRJ // 09 — PILOTAGE DIGITAL & OPS',
+    title: 'Flunova — Refonte Web, SEO & Automatisations',
+    subtitle: 'Pilotage digital à 360° pendant 13 mois au sein d’un bureau d’études thermiques.',
+    accent: '#F43F85',
+    metrics: [
+      { value: '15 → 3 min', label: 'Vérification dossier (-80 %)' },
+      { value: 'Top 5–10', label: 'Positions Google France' }
+    ],
+    stack: ['WordPress / OVH', 'Wordfence', 'Make & Webhooks', 'SEO / SEA', 'Google Low-Code'],
+    context: 'Reconstruction d’urgence du site piraté dès la première semaine, sortie d’une pénalité Google de 6 mois et automatisation des processus internes.',
+    architecture: 'Sécurisation serveur OVH/Wordfence, refonte UX/SEO complète, création d’un intranet copropriétés et automatisation des contrôles clients via Make et webhooks.',
+    deliverables: [
+      'Sortie de pénalité Google et classement Top 5–10 France',
+      'Workflow Make divisant par 5 le temps de contrôle documentaire',
+      'Formation de la direction et pilotage hebdomadaire'
+    ]
+  },
+  {
     id: 'com-handicap',
     category: 'digital',
-    code: 'PRJ // 05 — COMMUNICATION & IMPACT',
+    code: 'PRJ // 10 — COMMUNICATION & IMPACT',
     title: 'Concours National Com’Handicap — 2e Place',
     subtitle: 'Conception d’une campagne de communication créative et inclusive autour du handicap en entreprise.',
     accent: '#F43F85',
