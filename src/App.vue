@@ -1,34 +1,77 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { filters, skills, projects } from './data/portfolioData.js'
+import {
+  skillFilters,
+  allSkills,
+  projectFilters,
+  projects,
+  timelineItems
+} from './data/portfolioData.js'
 
-const activeFilter = ref('all')
+// Navigation multi-pages réactive ('home' | 'skills' | 'projects')
+const currentPage = ref('home')
+const activeSkillFilter = ref('all')
+const skillSearchQuery = ref('')
+const activeProjectFilter = ref('all')
+
 const selectedProject = ref(null)
-const showVercelModal = ref(false)
 const mobileMenuOpen = ref(false)
-const copiedConfig = ref(false)
 const mouse = ref({ x: 600, y: 300 })
 
+const navigateTo = (page, anchorId = null) => {
+  currentPage.value = page
+  mobileMenuOpen.value = false
+  window.location.hash = page === 'home' ? '' : `#/${page}`
+
+  setTimeout(() => {
+    if (anchorId) {
+      const el = document.getElementById(anchorId)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' })
+        return
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, 40)
+}
+
+const syncFromHash = () => {
+  const hash = window.location.hash.replace('#/', '').replace('#', '')
+  if (hash === 'competences' || hash === 'skills') {
+    currentPage.value = 'skills'
+  } else if (hash === 'realisations' || hash === 'projects') {
+    currentPage.value = 'projects'
+  } else {
+    currentPage.value = 'home'
+  }
+}
+
+// Aperçu des 4 compétences clés sur la page d'accueil
+const featuredSkills = computed(() => allSkills.slice(0, 4))
+
+// Filtrage complet + recherche sur la page dédiée Compétences
 const filteredSkills = computed(() => {
-  if (activeFilter.value === 'all') return skills
-  return skills.filter((s) => s.category === activeFilter.value)
+  return allSkills.filter((skill) => {
+    const matchesCategory =
+      activeSkillFilter.value === 'all' || skill.category === activeSkillFilter.value
+    const q = skillSearchQuery.value.trim().toLowerCase()
+    if (!q) return matchesCategory
+
+    const inTitle = skill.title.toLowerCase().includes(q)
+    const inDesc = skill.desc.toLowerCase().includes(q)
+    const inTags = skill.tags.some((t) => t.toLowerCase().includes(q))
+    return matchesCategory && (inTitle || inDesc || inTags)
+  })
 })
 
-const vercelConfigJson = `{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "vite",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
-}`
+// Aperçu des 4 projets phares sur l'accueil
+const featuredProjects = computed(() => projects.slice(0, 4))
 
-const copyVercelConfig = () => {
-  navigator.clipboard?.writeText(vercelConfigJson)
-  copiedConfig.value = true
-  setTimeout(() => (copiedConfig.value = false), 2200)
-}
+// Filtrage sur la page dédiée Réalisations
+const filteredProjects = computed(() => {
+  if (activeProjectFilter.value === 'all') return projects
+  return projects.filter((p) => p.category === activeProjectFilter.value)
+})
 
 const handleMouseMove = (e) => {
   mouse.value = { x: e.clientX, y: e.clientY }
@@ -37,17 +80,19 @@ const handleMouseMove = (e) => {
 const handleKeydown = (e) => {
   if (e.key === 'Escape') {
     selectedProject.value = null
-    showVercelModal.value = false
     mobileMenuOpen.value = false
   }
 }
 
 onMounted(() => {
+  syncFromHash()
+  window.addEventListener('hashchange', syncFromHash)
   window.addEventListener('mousemove', handleMouseMove, { passive: true })
   window.addEventListener('keydown', handleKeydown)
 })
 
 onUnmounted(() => {
+  window.removeEventListener('hashchange', syncFromHash)
   window.removeEventListener('mousemove', handleMouseMove)
   window.removeEventListener('keydown', handleKeydown)
 })
@@ -65,23 +110,50 @@ onUnmounted(() => {
       }"
     ></div>
 
-    <!-- Navigation -->
+    <!-- Barre de Navigation -->
     <header class="navbar">
       <div class="container nav-inner">
-        <a href="#top" class="brand">
+        <button class="brand-btn" @click="navigateTo('home')">
           <span class="brand-dot"></span>
           <span>M.DE_OLIVEIRA</span>
-          <span class="brand-version">v2026.VUE3</span>
-        </a>
+          <span class="brand-version">PORTFOLIO</span>
+        </button>
 
         <nav class="nav-links" aria-label="Navigation principale">
-          <a href="#expertises">Compétences</a>
-          <a href="#projets">Réalisations</a>
-          <a href="#parcours">Parcours</a>
-          <button class="nav-pill" @click="showVercelModal = true">
-            <span class="vercel-triangle">▲</span> Vercel Ready
+          <button
+            class="nav-link-btn"
+            :class="{ active: currentPage === 'home' }"
+            @click="navigateTo('home')"
+          >
+            Accueil
           </button>
-          <a href="#contact" class="btn-nav-cta">Me contacter</a>
+          <button
+            class="nav-link-btn"
+            :class="{ active: currentPage === 'skills' }"
+            @click="navigateTo('skills')"
+          >
+            Compétences <span class="count-pill">10</span>
+          </button>
+          <button
+            class="nav-link-btn"
+            :class="{ active: currentPage === 'projects' }"
+            @click="navigateTo('projects')"
+          >
+            Réalisations <span class="count-pill">05</span>
+          </button>
+          <button class="nav-link-btn" @click="navigateTo('home', 'parcours')">
+            Parcours
+          </button>
+          <a
+            href="/CV_Mathilde_De_Oliveira.pdf"
+            download="CV_Mathilde_De_Oliveira.pdf"
+            class="nav-pill"
+          >
+            CV PDF ↓
+          </a>
+          <button class="btn-nav-cta" @click="navigateTo('home', 'contact')">
+            Me contacter
+          </button>
         </nav>
 
         <button
@@ -94,18 +166,28 @@ onUnmounted(() => {
         </button>
       </div>
 
+      <!-- Menu Mobile -->
       <div v-if="mobileMenuOpen" class="mobile-drawer">
-        <a href="#expertises" @click="mobileMenuOpen = false">Compétences</a>
-        <a href="#projets" @click="mobileMenuOpen = false">Réalisations</a>
-        <a href="#parcours" @click="mobileMenuOpen = false">Parcours</a>
-        <button class="mobile-vercel-btn" @click="showVercelModal = true; mobileMenuOpen = false">
-          ▲ Architecture Vercel
-        </button>
-        <a href="#contact" class="btn-primary mobile-cta" @click="mobileMenuOpen = false">Me contacter</a>
+        <button class="mobile-nav-item" @click="navigateTo('home')">Accueil</button>
+        <button class="mobile-nav-item" @click="navigateTo('skills')">Toutes mes Compétences (10)</button>
+        <button class="mobile-nav-item" @click="navigateTo('projects')">Toutes mes Réalisations (05)</button>
+        <button class="mobile-nav-item" @click="navigateTo('home', 'parcours')">Parcours & Distinctions</button>
+        <a
+          href="/CV_Mathilde_De_Oliveira.pdf"
+          download="CV_Mathilde_De_Oliveira.pdf"
+          class="mobile-nav-item text-cyan"
+          @click="mobileMenuOpen = false"
+        >
+          Télécharger mon CV (PDF) ↓
+        </a>
+        <button class="btn-primary" @click="navigateTo('home', 'contact')">Me contacter</button>
       </div>
     </header>
 
-    <main id="top">
+    <!-- ===================================================================== -->
+    <!-- PAGE 1 : ACCUEIL                                                      -->
+    <!-- ===================================================================== -->
+    <main v-if="currentPage === 'home'" id="top">
       <!-- HERO SECTION -->
       <section class="hero container">
         <div class="hero-grid">
@@ -128,9 +210,9 @@ onUnmounted(() => {
             </p>
 
             <div class="hero-actions">
-              <a href="#projets" class="btn-primary">
+              <button class="btn-primary" @click="navigateTo('projects')">
                 Explorer mes réalisations <span aria-hidden="true">↗</span>
-              </a>
+              </button>
               <a
                 href="/CV_Mathilde_De_Oliveira.pdf"
                 download="CV_Mathilde_De_Oliveira.pdf"
@@ -175,7 +257,7 @@ onUnmounted(() => {
             </div>
 
             <div class="telemetry-footer">
-              <span>Cible : Chef de Projet Digital / Data-IA / Com Interne</span>
+              <span>Lauréate 2e place Concours Com'Handicap 2023</span>
             </div>
           </aside>
         </div>
@@ -189,9 +271,9 @@ onUnmounted(() => {
           <span>LIGHTGBM & XGBOOST</span><span>✦</span>
           <span>AUTOMATISATION MAKE</span><span>✦</span>
           <span>VUE 3 & TYPESCRIPT</span><span>✦</span>
+          <span>2E PRIX COM'HANDICAP 2023</span><span>✦</span>
           <span>GOUVERNANCE IA</span><span>✦</span>
           <span>SEO / SEA & COM DIGITALE</span><span>✦</span>
-          <span>DOCKER & PYTHON</span><span>✦</span>
           <span>GESTION DE PROJET AGILE</span><span>✦</span>
           <span>IOT MÉDICAL & TÉLÉMÉTRIE</span><span>✦</span>
           <span>LIGHTGBM & XGBOOST</span><span>✦</span>
@@ -199,30 +281,22 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- COMPÉTENCES (BENTO GRID) -->
-      <section id="expertises" class="section container">
+      <!-- APERÇU COMPÉTENCES + BOUTON VERS PAGE DÉDIÉE -->
+      <section class="section container">
         <div class="section-head">
           <div>
-            <span class="section-eyebrow">01 // MATRICE DE COMPÉTENCES</span>
+            <span class="section-eyebrow">01 // EXPERTISES CLÉS</span>
             <h2 class="section-title">Un pont entre <span class="text-acid">métiers</span> et <span class="text-cyan">ingénierie</span></h2>
           </div>
 
-          <div class="filter-bar" role="tablist" aria-label="Filtrer les compétences">
-            <button
-              v-for="f in filters"
-              :key="f.id"
-              class="filter-btn"
-              :class="{ active: activeFilter === f.id }"
-              @click="activeFilter = f.id"
-            >
-              {{ f.label }}
-            </button>
-          </div>
+          <button class="btn-secondary" @click="navigateTo('skills')">
+            Voir les 10 domaines de compétences ↗
+          </button>
         </div>
 
         <div class="bento-grid">
           <article
-            v-for="skill in filteredSkills"
+            v-for="skill in featuredSkills"
             :key="skill.id"
             class="bento-card"
             :class="skill.span"
@@ -230,7 +304,7 @@ onUnmounted(() => {
           >
             <div class="bento-top">
               <span class="mono-tag" :style="{ color: skill.accent }">{{ skill.tag }}</span>
-              <span class="bento-corner">↗</span>
+              <span class="level-badge">{{ skill.level }}</span>
             </div>
             <h3>{{ skill.title }}</h3>
             <p>{{ skill.desc }}</p>
@@ -241,19 +315,22 @@ onUnmounted(() => {
         </div>
       </section>
 
-      <!-- PROJETS PHARES -->
-      <section id="projets" class="section container">
+      <!-- APERÇU RÉALISATIONS + BOUTON VERS PAGE DÉDIÉE -->
+      <section class="section container">
         <div class="section-head">
           <div>
-            <span class="section-eyebrow">02 // PREUVES PAR L'EXÉCUTION</span>
+            <span class="section-eyebrow">02 // PROJETS PHARES</span>
             <h2 class="section-title">Réalisations & <span class="text-cyan">Études de cas</span></h2>
           </div>
-          <p class="section-sub">Cliquez sur un projet pour inspecter son architecture technique et ses livrables.</p>
+
+          <button class="btn-secondary" @click="navigateTo('projects')">
+            Toutes les réalisations (05) ↗
+          </button>
         </div>
 
         <div class="projects-grid">
           <article
-            v-for="project in projects"
+            v-for="project in featuredProjects"
             :key="project.id"
             class="project-card"
             :style="{ '--proj-accent': project.accent }"
@@ -283,48 +360,34 @@ onUnmounted(() => {
         </div>
       </section>
 
-      <!-- PARCOURS & FORMATION -->
+      <!-- PARCOURS, FORMATION & DISTINCTIONS -->
       <section id="parcours" class="section container">
         <div class="section-head">
           <div>
-            <span class="section-eyebrow">03 // TRAJECTOIRE</span>
-            <h2 class="section-title">Expérience & <span class="text-acid">Formation</span></h2>
+            <span class="section-eyebrow">03 // TRAJECTOIRE & DISTINCTIONS</span>
+            <h2 class="section-title">Expérience, Formation & <span class="text-acid">Palmarès</span></h2>
           </div>
         </div>
 
-        <div class="timeline-grid">
-          <div class="timeline-col">
-            <h3 class="col-label">EXPÉRIENCE PROFESSIONNELLE</h3>
-            <div class="timeline-card">
-              <div class="tl-meta">
-                <span class="mono-tag text-acid">AOÛT 2025 — SEPT. 2026 (13 MOIS)</span>
-                <span class="tl-place">Alternance</span>
-              </div>
-              <h4>Chef de Projet Digital — Flunova</h4>
-              <p>
-                Pilotage de la stratégie digitale d’un bureau d’études thermiques : reconstruction complète du site
-                WordPress après piratage, levée d’une pénalité Google pour atteindre le Top 5–10 SEO France, gestion
-                des campagnes Google Ads/réseaux sociaux et création d’automatisations Make divisant par 5 le temps
-                de vérification des dossiers clients.
-              </p>
+        <div class="timeline-grid-3">
+          <article
+            v-for="item in timelineItems"
+            :key="item.title"
+            class="timeline-card"
+            :style="{ '--tl-accent': item.accent }"
+          >
+            <div class="tl-meta">
+              <span class="mono-tag" :style="{ color: item.accent }">{{ item.period }}</span>
+              <span
+                class="tl-place"
+                :style="{ color: item.accent, background: 'rgba(244, 63, 133, 0.08)' }"
+              >
+                {{ item.badge }}
+              </span>
             </div>
-          </div>
-
-          <div class="timeline-col">
-            <h3 class="col-label">FORMATION ACADÉMIQUE</h3>
-            <div class="timeline-card">
-              <div class="tl-meta">
-                <span class="mono-tag text-cyan">2025 — 2027 • EPITECH LYON</span>
-                <span class="tl-place">MBA2 / Bac+5</span>
-              </div>
-              <h4>MBA2 IoT Médical & Data (IoMT / Santé)</h4>
-              <p>
-                Spécialisation à la croisée des dispositifs médicaux connectés, de la science des données et du
-                management de projets innovants. Rédaction d’une thèse exploratoire sur l’IA décisionnelle autonome
-                dans la robotique de secours à horizon 10 ans.
-              </p>
-            </div>
-          </div>
+            <h4>{{ item.title }}</h4>
+            <p>{{ item.desc }}</p>
+          </article>
         </div>
       </section>
 
@@ -340,7 +403,7 @@ onUnmounted(() => {
             </p>
           </div>
           <div class="cta-actions">
-            <a href="mailto:mathilde.deoliveira@icloud.com" class="btn-primary">
+            <a href="mailto:contact@mathilde-deoliveira.fr" class="btn-primary">
               Envoyer un email ↗
             </a>
             <a
@@ -355,9 +418,156 @@ onUnmounted(() => {
       </section>
     </main>
 
+    <!-- ===================================================================== -->
+    <!-- PAGE 2 : PAGE DÉDIÉE COMPÉTENCES                                      -->
+    <!-- ===================================================================== -->
+    <main v-else-if="currentPage === 'skills'" class="page-view container">
+      <div class="page-header">
+        <button class="back-btn" @click="navigateTo('home')">← Retour à l'accueil</button>
+        <span class="section-eyebrow">MATRICE COMPLÈTE // 10 PÔLES D'EXPERTISE</span>
+        <h1 class="page-title">
+          L'ensemble de mes <span class="text-acid">compétences</span> & <span class="text-cyan">outils</span>
+        </h1>
+        <p class="page-lead">
+          Un profil hybride à l'interface entre la gestion de projet agile, la communication digitale,
+          la science des données (LightGBM/XGBoost) et l'ingénierie IoT médicale.
+        </p>
+
+        <!-- Barre de recherche + Filtres -->
+        <div class="skills-toolbar">
+          <input
+            v-model="skillSearchQuery"
+            type="search"
+            class="search-input"
+            placeholder="Rechercher une compétence ou un outil (ex: Python, ESP32, Make, SEO, Docker...)"
+            aria-label="Rechercher une compétence"
+          />
+
+          <div class="filter-bar" role="tablist">
+            <button
+              v-for="f in skillFilters"
+              :key="f.id"
+              class="filter-btn"
+              :class="{ active: activeSkillFilter === f.id }"
+              @click="activeSkillFilter = f.id"
+            >
+              {{ f.label }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div v-if="filteredSkills.length" class="bento-grid">
+        <article
+          v-for="skill in filteredSkills"
+          :key="skill.id"
+          class="bento-card"
+          :class="skill.span"
+          :style="{ '--card-accent': skill.accent }"
+        >
+          <div class="bento-top">
+            <span class="mono-tag" :style="{ color: skill.accent }">{{ skill.tag }}</span>
+            <span class="level-badge">{{ skill.level }}</span>
+          </div>
+          <h3>{{ skill.title }}</h3>
+          <p>{{ skill.desc }}</p>
+          <div class="tag-cloud">
+            <span v-for="t in skill.tags" :key="t" class="tech-chip">{{ t }}</span>
+          </div>
+        </article>
+      </div>
+
+      <div v-else class="empty-state">
+        <p>Aucune compétence ne correspond à « {{ skillSearchQuery }} ».</p>
+        <button class="btn-secondary" @click="skillSearchQuery = ''; activeSkillFilter = 'all'">
+          Réinitialiser les filtres
+        </button>
+      </div>
+
+      <div class="page-bottom-nav">
+        <button class="btn-primary" @click="navigateTo('projects')">
+          Découvrir mes réalisations concrètes ↗
+        </button>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 3 : PAGE DÉDIÉE RÉALISATIONS                                     -->
+    <!-- ===================================================================== -->
+    <main v-else-if="currentPage === 'projects'" class="page-view container">
+      <div class="page-header">
+        <button class="back-btn" @click="navigateTo('home')">← Retour à l'accueil</button>
+        <span class="section-eyebrow">PORTFOLIO // ÉTUDES DE CAS & PROTOTYPES</span>
+        <h1 class="page-title">
+          Mes <span class="text-cyan">réalisations</span> & <span class="text-acid">projets</span>
+        </h1>
+        <p class="page-lead">
+          Des dispositifs médicaux connectés aux modèles prédictifs SNCF, en passant par la refonte
+          digitale de Flunova et ma 2e place nationale au concours Com'Handicap.
+        </p>
+
+        <div class="filter-bar" role="tablist">
+          <button
+            v-for="f in projectFilters"
+            :key="f.id"
+            class="filter-btn"
+            :class="{ active: activeProjectFilter === f.id }"
+            @click="activeProjectFilter = f.id"
+          >
+            {{ f.label }}
+          </button>
+        </div>
+      </div>
+
+      <div class="projects-grid">
+        <article
+          v-for="project in filteredProjects"
+          :key="project.id"
+          class="project-card"
+          :style="{ '--proj-accent': project.accent }"
+          @click="selectedProject = project"
+          tabindex="0"
+          @keydown.enter="selectedProject = project"
+        >
+          <div class="project-top">
+            <span class="mono-tag" :style="{ color: project.accent }">{{ project.code }}</span>
+            <span class="inspect-badge">Détails & Livrables ↗</span>
+          </div>
+
+          <h3 class="project-title">{{ project.title }}</h3>
+          <p class="project-subtitle">{{ project.subtitle }}</p>
+
+          <div class="project-metrics">
+            <div v-for="m in project.metrics" :key="m.label" class="metric-item">
+              <strong :style="{ color: project.accent }">{{ m.value }}</strong>
+              <span>{{ m.label }}</span>
+            </div>
+          </div>
+
+          <div class="tag-cloud">
+            <span v-for="tech in project.stack" :key="tech" class="tech-chip">{{ tech }}</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="page-bottom-nav">
+        <button class="btn-secondary" @click="navigateTo('skills')">
+          Voir la matrice des compétences ↗
+        </button>
+        <a
+          href="/CV_Mathilde_De_Oliveira.pdf"
+          download="CV_Mathilde_De_Oliveira.pdf"
+          class="btn-primary"
+        >
+          Télécharger mon CV (PDF) ↓
+        </a>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
     <footer class="footer container">
-      <span>© 2026 Mathilde De Oliveira — Architecture Vue 3 & Vercel</span>
-      <span class="mono-label">LYON • IOMT • DATA • DIGITAL PROJECT MANAGEMENT</span>
+      <span>© 2026 Mathilde De Oliveira — Portfolio Vue 3</span>
+      <span class="mono-label">LYON • IOMT • DATA & IA • DIGITAL PROJECT MANAGEMENT</span>
     </footer>
 
     <!-- MODALE DÉTAIL PROJET -->
@@ -395,54 +605,14 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
-
-    <!-- MODALE ARCHITECTURE VERCEL -->
-    <div v-if="showVercelModal" class="modal-backdrop" @click.self="showVercelModal = false">
-      <div class="modal-panel" role="dialog" aria-modal="true">
-        <div class="modal-header">
-          <span class="mono-tag text-cyan">▲ DEPLOYMENT // VUE 3 + VITE + VERCEL</span>
-          <button class="close-btn" @click="showVercelModal = false" aria-label="Fermer">✕</button>
-        </div>
-
-        <h3 class="modal-title">Prêt pour le déploiement continu sur Vercel</h3>
-        <p class="modal-sub">
-          Architecture SFC (Single File Component) Vue 3 optimisée pour le Edge Network de Vercel avec zéro
-          configuration serveur.
-        </p>
-
-        <div class="modal-block">
-          <h4>1. Arborescence recommandée</h4>
-          <pre class="code-box">portfolio-mathilde/
-├── index.html
-├── package.json        # vue ^3.5 + vite ^6
-├── vite.config.js
-├── vercel.json         # SPA rewrites & cache headers
-└── src/
-    ├── main.js
-    ├── data/
-    │   └── portfolioData.js
-    └── App.vue         # Composant principal réactif</pre>
-        </div>
-
-        <div class="modal-block">
-          <div class="code-head">
-            <h4>2. Fichier vercel.json</h4>
-            <button class="copy-btn" @click="copyVercelConfig">
-              {{ copiedConfig ? '✓ Copié' : 'Copier' }}
-            </button>
-          </div>
-          <pre class="code-box">{{ vercelConfigJson }}</pre>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
 <style>
 :root {
   --bg: #fdfbff;
-  --surface: rgba(255, 255, 255, 0.82);
-  --surface-elevated: rgba(255, 255, 255, 0.96);
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-elevated: rgba(255, 255, 255, 0.97);
   --border: rgba(232, 121, 169, 0.22);
   --text: #1c192b;
   --text-muted: #5e5a75;
@@ -482,6 +652,12 @@ body {
 .portfolio-root {
   position: relative;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
 }
 
 .bg-grid {
@@ -513,14 +689,8 @@ body {
 }
 
 /* Typographie & Effets Sirène */
-.text-acid {
-  color: var(--acid);
-}
-
-.text-cyan {
-  color: var(--cyan);
-}
-
+.text-acid { color: var(--acid); }
+.text-cyan { color: var(--cyan); }
 .text-outline {
   background: var(--gradient-mermaid);
   -webkit-background-clip: text;
@@ -530,7 +700,7 @@ body {
 
 .mono-label, .mono-tag {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -541,7 +711,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(253, 251, 255, 0.78);
+  background: rgba(253, 251, 255, 0.82);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(244, 63, 133, 0.15);
 }
@@ -553,11 +723,13 @@ body {
   height: 72px;
 }
 
-.brand {
+.brand-btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
   color: var(--text);
   font-family: var(--font-mono);
   font-weight: 700;
@@ -583,31 +755,50 @@ body {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
 }
 
-.nav-links a {
+.nav-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
   color: var(--text-muted);
-  text-decoration: none;
+  font-family: inherit;
   font-size: 0.9rem;
   font-weight: 600;
-  transition: color 0.2s;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
 }
 
-.nav-links a:hover {
+.nav-link-btn:hover,
+.nav-link-btn.active {
   color: var(--acid);
+  background: rgba(244, 63, 133, 0.08);
+}
+
+.count-pill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 168, 204, 0.12);
+  color: var(--cyan);
 }
 
 .nav-pill {
+  text-decoration: none;
   background: rgba(0, 168, 204, 0.1);
   border: 1px solid rgba(0, 168, 204, 0.35);
   color: var(--cyan);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 600;
   padding: 6px 14px;
   border-radius: 999px;
-  cursor: pointer;
   transition: all 0.2s;
 }
 
@@ -617,10 +808,14 @@ body {
 
 .btn-nav-cta {
   background: var(--gradient-mermaid);
-  color: #ffffff !important;
+  color: #ffffff;
+  border: none;
+  font-family: inherit;
+  font-size: 0.88rem;
   padding: 9px 18px;
   border-radius: 999px;
-  font-weight: 700 !important;
+  font-weight: 700;
+  cursor: pointer;
   box-shadow: 0 6px 18px rgba(244, 63, 133, 0.25);
 }
 
@@ -640,11 +835,11 @@ body {
   flex-direction: column;
   gap: 14px;
   padding: 20px 24px;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   border-bottom: 1px solid var(--border);
 }
 
-.mobile-drawer a, .mobile-vercel-btn {
+.mobile-nav-item {
   color: var(--text);
   text-decoration: none;
   font-size: 1rem;
@@ -664,6 +859,8 @@ body {
   gap: 8px;
   background: var(--gradient-mermaid);
   color: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
   font-weight: 700;
   text-decoration: none;
   padding: 14px 26px;
@@ -684,15 +881,16 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   color: var(--text);
+  text-decoration: none;
   font-weight: 600;
-  padding: 14px 24px;
+  padding: 13px 22px;
   border-radius: 999px;
   border: 1px solid rgba(0, 168, 204, 0.35);
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 0.93rem;
   backdrop-filter: blur(8px);
   transition: border-color 0.2s, background 0.2s, transform 0.2s;
 }
@@ -703,9 +901,98 @@ body {
   transform: translateY(-2px);
 }
 
+/* Vues Pages Dédiées */
+.page-view {
+  padding: 44px 24px 80px;
+}
+
+.page-header {
+  margin-bottom: 38px;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(244, 63, 133, 0.25);
+  color: var(--acid);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  margin-bottom: 22px;
+  transition: background 0.2s;
+}
+
+.back-btn:hover {
+  background: #ffffff;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4vw, 3.3rem);
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+
+.page-lead {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  max-width: 66ch;
+  margin-bottom: 26px;
+}
+
+.skills-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-input {
+  width: 100%;
+  max-width: 560px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 168, 204, 0.35);
+  background: rgba(255, 255, 255, 0.92);
+  font-family: inherit;
+  font-size: 0.94rem;
+  color: var(--text);
+  outline: none;
+  box-shadow: 0 6px 20px rgba(0, 168, 204, 0.06);
+}
+
+.search-input:focus {
+  border-color: var(--acid);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1px dashed rgba(244, 63, 133, 0.3);
+}
+
+.empty-state p {
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.page-bottom-nav {
+  margin-top: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
 /* Hero */
 .hero {
-  padding: 76px 24px 64px;
+  padding: 72px 24px 60px;
 }
 
 .hero-grid {
@@ -806,7 +1093,6 @@ body {
   border: 1px solid rgba(244, 63, 133, 0.18);
   border-radius: 14px;
   padding: 14px;
-  box-shadow: 0 4px 14px rgba(244, 63, 133, 0.05);
 }
 
 .kpi-num {
@@ -895,7 +1181,7 @@ body {
 
 /* Sections */
 .section {
-  padding: 84px 24px;
+  padding: 76px 24px;
 }
 
 .section-head {
@@ -922,11 +1208,6 @@ body {
   line-height: 1.15;
 }
 
-.section-sub {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-}
-
 /* Filtres */
 .filter-bar {
   display: flex;
@@ -935,8 +1216,8 @@ body {
 }
 
 .filter-btn {
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(244, 63, 133, 0.2);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(244, 63, 133, 0.22);
   color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -966,7 +1247,7 @@ body {
 
 .bento-card {
   background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   border-radius: 20px;
   padding: 28px;
   display: flex;
@@ -990,9 +1271,14 @@ body {
   margin-bottom: 14px;
 }
 
-.bento-corner {
-  color: var(--text-muted);
+.level-badge {
   font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(147, 51, 234, 0.08);
+  color: var(--iris);
 }
 
 .bento-card h3 {
@@ -1101,56 +1387,53 @@ body {
   color: var(--text-muted);
 }
 
-/* Parcours */
-.timeline-grid {
+/* Parcours (3 colonnes : Expérience, Formation, Prix Com'Handicap) */
+.timeline-grid-3 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-}
-
-.col-label {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--acid);
-  margin-bottom: 14px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
 }
 
 .timeline-card {
   background: var(--surface);
   border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: 20px;
-  padding: 28px;
+  padding: 26px;
   box-shadow: 0 12px 32px rgba(28, 25, 43, 0.05);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.timeline-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--tl-accent);
 }
 
 .tl-meta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .tl-place {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.7rem;
+  font-weight: 700;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(244, 63, 133, 0.1);
-  color: var(--acid);
 }
 
 .timeline-card h4 {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   margin-bottom: 10px;
 }
 
 .timeline-card p {
   color: var(--text-muted);
-  font-size: 0.93rem;
+  font-size: 0.91rem;
 }
 
 /* CTA & Footer */
@@ -1276,42 +1559,11 @@ body {
   margin-bottom: 4px;
 }
 
-.code-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.copy-btn {
-  background: rgba(0, 168, 204, 0.12);
-  border: 1px solid rgba(0, 168, 204, 0.35);
-  color: var(--cyan);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 4px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.code-box {
-  background: #f6f4fb;
-  border: 1px solid rgba(147, 51, 234, 0.18);
-  border-radius: 12px;
-  padding: 14px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: #1c192b;
-  overflow-x: auto;
-  line-height: 1.5;
-}
-
 /* Responsive */
-@media (max-width: 960px) {
+@media (max-width: 980px) {
   .hero-grid,
   .projects-grid,
-  .timeline-grid {
+  .timeline-grid-3 {
     grid-template-columns: 1fr;
   }
 
@@ -1324,7 +1576,7 @@ body {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 820px) {
   .nav-links {
     display: none;
   }

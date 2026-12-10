@@ -1,114 +1,175 @@
-export const filters = [
-  { id: 'all', label: 'Tous les pôles (06)' },
+export const skillFilters = [
+  { id: 'all', label: 'Toutes les compétences (10)' },
   { id: 'pilotage', label: 'Pilotage & Stratégie' },
-  { id: 'data', label: 'Data, IA & Ops' },
-  { id: 'iot', label: 'IoT Santé & Web' }
+  { id: 'data', label: 'Data, IA & Automatisation' },
+  { id: 'iot', label: 'IoT Santé & Embarqué' },
+  { id: 'dev', label: 'Web, Cloud & SEO' }
 ]
 
-export const skills = [
+export const allSkills = [
   {
-    id: 'agile',
+    id: 'agile-pm',
     category: 'pilotage',
     tag: 'PILOTAGE // 01',
-    accent: '#F43F85', // Rose framboise lumineux
+    accent: '#F43F85',
     title: 'Gestion de Projet Agile & Produit',
-    desc: 'Cadrage du besoin métier, gestion de backlog, animation de comités hebdomadaires, recettes fonctionnelles et conduite du changement.',
-    tags: ['Agile / Scrum', 'Backlog', 'UX/UI', 'Notion', 'Canva', 'Comités'],
+    level: 'Avancé',
+    desc: 'Cadrage stratégique, rédaction de cahiers des charges, priorisation de backlog, animation de comités hebdomadaires, recettes fonctionnelles et conduite du changement auprès des directions.',
+    tags: ['Agile / Scrum', 'Backlog Management', 'Cadrage & Recette', 'Notion', 'Formation équipes'],
     span: 'col-span-2'
   },
   {
     id: 'data-ml',
     category: 'data',
     tag: 'DATA & ML // 02',
-    accent: '#9333EA', // Lilas irisé
-    title: 'Data Science & Machine Learning',
-    desc: 'Modélisation prédictive de flux opérationnels, pipelines de données et applications interactives d’aide à la décision.',
-    tags: ['Python', 'LightGBM', 'XGBoost', 'SQLite', 'Streamlit'],
+    accent: '#9333EA',
+    title: 'Machine Learning & Modélisation Prédictive',
+    level: 'Opérationnel',
+    desc: 'Ingénierie de variables temporelles, entraînement et calibration de modèles ensemblistes pour l’anticipation de pics de charge et l’aide à la décision opérationnelle.',
+    tags: ['Python', 'LightGBM', 'XGBoost', 'Scikit-Learn', 'Pandas / NumPy'],
     span: 'col-span-1'
   },
   {
-    id: 'iot-health',
+    id: 'iot-medical',
     category: 'iot',
     tag: 'IOMT & SANTÉ // 03',
-    accent: '#00A8CC', // Bleu sirène
-    title: 'IoT Médical & Télémétrie',
-    desc: 'Acquisition de signaux physiologiques (SpO2, ECG/BLE), prototypage embarqué et supervision multi-rôles temps réel.',
-    tags: ['ESP32 / Arduino', 'MQTT', 'BLE Frames', 'MAX30102', 'Wokwi'],
+    accent: '#00A8CC',
+    title: 'IoT Médical & Capteurs Biométriques',
+    level: 'Spécialisation MBA2',
+    desc: 'Prototypage de dispositifs connectés de télésuivi (SpO2, fréquence cardiaque, actimétrie), simulation matérielle et architecture de collecte temps réel.',
+    tags: ['ESP32 / Arduino', 'MAX30102 (SpO2)', 'MPU-6050', 'Wokwi', 'Architecture IoMT'],
     span: 'col-span-1'
   },
   {
-    id: 'automation',
+    id: 'automation-ops',
     category: 'data',
     tag: 'LOW-CODE & OPS // 04',
     accent: '#F43F85',
-    title: 'Automatisation & Intranets Métier',
-    desc: 'Conception d’outils internes et workflows automatisés divisant par 5 le temps de traitement administratif.',
-    tags: ['Make', 'Webhooks', 'Google Workspace', 'Bases de données', 'Formation'],
+    title: 'Automatisation de Workflows & Intranets',
+    level: 'Avancé',
+    desc: 'Conception d’outils métier sur-mesure et automatisation de vérifications documentaires divisant par 5 le temps de traitement administratif.',
+    tags: ['Make', 'Webhooks & API REST', 'Google Workspace Low-Code', 'Bases de données', 'Intranet'],
     span: 'col-span-2'
   },
   {
-    id: 'web-seo',
+    id: 'telemetry-ble',
     category: 'iot',
-    tag: 'WEB & ACQUISITION // 05',
+    tag: 'PROTOCOLES // 05',
     accent: '#00A8CC',
-    title: 'Développement Web, SEO & SEA',
-    desc: 'Refonte complète sous contrainte, cybersécurité applicative, sortie de pénalité algorithmique et campagnes d’acquisition.',
-    tags: ['Vue 3 / React', 'TypeScript', 'WordPress / OVH', 'SEO Top 5-10', 'Google Ads'],
+    title: 'Télémétrie MQTT & Bluetooth Low Energy',
+    level: 'Opérationnel',
+    desc: 'Communication machine-to-machine légère et décodage de trames hexadécimales BLE (Heart Rate Measurement, intervalles RR) pour la santé connectée.',
+    tags: ['MQTT Broker', 'Bluetooth Low Energy (BLE)', 'Décodage Hexa / RR', 'Edge Telemetry'],
+    span: 'col-span-1'
+  },
+  {
+    id: 'fullstack-dev',
+    category: 'dev',
+    tag: 'DÉVELOPPEMENT // 06',
+    accent: '#00A8CC',
+    title: 'Développement Web Frontend & Backend',
+    level: 'Prototypage rapide',
+    desc: 'Création d’applications web interactives, tableaux de bord multi-rôles et APIs REST connectées à des bases de données relationnelles.',
+    tags: ['Vue 3', 'React', 'TypeScript', 'Node.js / Express', 'Streamlit', 'SQLite'],
     span: 'col-span-2'
   },
   {
-    id: 'ai-gov',
+    id: 'web-seo-sea',
+    category: 'dev',
+    tag: 'ACQUISITION & CMS // 07',
+    accent: '#F43F85',
+    title: 'Refonte Web, Cybersécurité & SEO / SEA',
+    level: 'Avancé',
+    desc: 'Reconstruction complète de sites sous contrainte, durcissement sécurité, levée de pénalités Google et pilotage de campagnes d’acquisition.',
+    tags: ['WordPress / OVH', 'Wordfence Security', 'SEO Top 5–10', 'Google Ads (SEA)', 'Rédaction Web'],
+    span: 'col-span-2'
+  },
+  {
+    id: 'ai-governance',
     category: 'pilotage',
-    tag: 'STRATÉGIE IA // 06',
+    tag: 'GOUVERNANCE IA // 08',
     accent: '#9333EA',
-    title: 'Gouvernance IA & Risques',
-    desc: 'Analyse des risques opérationnels, financiers et éthiques liés aux agents autonomes et systèmes critiques.',
-    tags: ['Agents IA', 'Éthique & Commandement', 'Audit de risques', 'Recherche MBA'],
+    title: 'Éthique, Risques & Prospective IA',
+    level: 'Recherche MBA',
+    desc: 'Audit des risques asymétriques (financiers, opérationnels, juridiques) liés aux agents IA autonomes et systèmes critiques de secours.',
+    tags: ['Agents IA Autonomes', 'Analyse de Risques', 'Responsabilité & Éthique', 'Prospective 10 ans'],
     span: 'col-span-1'
+  },
+  {
+    id: 'devops-tools',
+    category: 'dev',
+    tag: 'ENVIRONNEMENT // 09',
+    accent: '#9333EA',
+    title: 'Conteneurisation, Versioning & Déploiement',
+    level: 'Opérationnel',
+    desc: 'Isolation d’applications Data/Web sous Docker, gestion de branches Git/GitHub via SSH et déploiement continu sur Vercel.',
+    tags: ['Docker Desktop', 'Git & GitHub (SSH)', 'Vercel CI/CD', 'VS Code', 'PowerShell'],
+    span: 'col-span-1'
+  },
+  {
+    id: 'design-comm',
+    category: 'pilotage',
+    tag: 'DESIGN & COM // 10',
+    accent: '#F43F85',
+    title: 'UX/UI Design, Identité & Communication',
+    level: 'Avancé',
+    desc: 'Maquettage d’interfaces ergonomiques, identité visuelle, communication institutionnelle et campagnes de sensibilisation (lauréate Com’Handicap).',
+    tags: ['UX/UI Prototyping', 'Tailwind CSS', 'Canva', 'Stratégie Social Media', 'Communication Inclusive'],
+    span: 'col-span-2'
   }
+]
+
+export const projectFilters = [
+  { id: 'all', label: 'Tous les projets (05)' },
+  { id: 'iot', label: 'IoT Santé' },
+  { id: 'data', label: 'Data & IA' },
+  { id: 'digital', label: 'Digital & Ops' }
 ]
 
 export const projects = [
   {
     id: 'respiralien',
+    category: 'iot',
     code: 'PRJ // 01 — IOMT & E-SANTÉ',
-    title: 'RespiraLien — Télésuivi BPCO',
-    subtitle: 'Écosystème IoT complet pour le suivi à domicile de patients atteints de bronchopneumopathie chronique.',
+    title: 'RespiraLien — Télésuivi BPCO à Domicile',
+    subtitle: 'Écosystème IoT médical de bout en bout pour le suivi des patients atteints de bronchopneumopathie chronique.',
     accent: '#00A8CC',
     metrics: [
       { value: 'Temps Réel', label: 'Télémétrie MQTT' },
       { value: '3 Rôles', label: 'Patient / Médecin / Aidant' }
     ],
-    stack: ['ESP32', 'MAX30102 & MPU-6050', 'MQTT', 'Node.js / Express', 'React / TypeScript'],
-    context: 'Conception et démonstration d’un dispositif médical connecté capable de détecter les signaux faibles de décompensation respiratoire à domicile.',
-    architecture: 'Simulation matérielle sur Wokwi couplant un microcontrôleur ESP32 aux capteurs SpO2/FC (MAX30102) et accéléromètre (MPU-6050), transmission via broker MQTT vers une API Node.js/Express alimentant un dashboard multi-vues.',
+    stack: ['ESP32', 'MAX30102 & MPU-6050', 'MQTT', 'Node.js / Express', 'React / TypeScript', 'Tailwind CSS'],
+    context: 'Concevoir et démontrer un dispositif connecté capable de détecter précocement les signes de décompensation respiratoire chez les patients BPCO à domicile.',
+    architecture: 'Simulation matérielle sur Wokwi couplant un microcontrôleur ESP32 aux capteurs optiques SpO2/FC (MAX30102) et accéléromètre (MPU-6050), envoi via broker MQTT vers un backend Node.js/Express alimentant un tableau de bord multi-vues.',
     deliverables: [
-      'Firmware embarqué et décodage de trames biométriques',
-      'Architecture API & alertes seuils critiques',
-      'Interface web responsive multi-profils & soutenance technique'
+      'Firmware embarqué et traitement des flux biométriques',
+      'Architecture API & système d’alertes sur seuils critiques',
+      'Dashboard web responsive multi-profils & soutenance technique'
     ]
   },
   {
     id: 'sncf',
-    code: 'PRJ // 02 — DATA & PRÉDICTION',
+    category: 'data',
+    code: 'PRJ // 02 — DATA & MACHINE LEARNING',
     title: 'SNCF — Anticipation des Pics d’Affluence',
-    subtitle: 'Pipeline Machine Learning et application décisionnelle pour l’allocation des ressources en gare.',
+    subtitle: 'Pipeline prédictif Machine Learning et application décisionnelle pour l’allocation des ressources en gare.',
     accent: '#9333EA',
     metrics: [
       { value: 'LightGBM', label: 'Modèle ensembliste' },
       { value: 'Docker', label: 'Déploiement isolé' }
     ],
     stack: ['Python', 'LightGBM', 'XGBoost', 'SQLite', 'Streamlit', 'Docker'],
-    context: 'Permettre aux équipes opérationnelles d’anticiper les variations de charge voyageurs afin d’ajuster les effectifs et la gestion des flux en gare.',
-    architecture: 'Ingestion et structuration des historiques dans SQLite, ingénierie de variables temporelles/calendaires, entraînement comparatif LightGBM vs XGBoost et restitution interactive via Streamlit conteneurisé.',
+    context: 'Aider les équipes opérationnelles à anticiper les variations de flux voyageurs afin d’optimiser les effectifs et l’accueil en gare.',
+    architecture: 'Structuration des historiques dans SQLite, ingénierie de variables temporelles/calendaires, benchmark LightGBM vs XGBoost et restitution interactive via Streamlit conteneurisé sous Docker.',
     deliverables: [
       'Pipeline ETL et base de données SQLite optimisée',
-      'Modèles prédictifs calibrés sur les pics saisonniers',
-      'Application web interactive d’aide à la décision'
+      'Modèles prédictifs calibrés sur les pics saisonniers et horaires',
+      'Application web interactive d’aide à la décision opérationnelle'
     ]
   },
   {
     id: 'flunova',
+    category: 'digital',
     code: 'PRJ // 03 — PILOTAGE DIGITAL & OPS',
     title: 'Flunova — Refonte Web, SEO & Automatisations',
     subtitle: 'Pilotage digital à 360° pendant 13 mois au sein d’un bureau d’études thermiques.',
@@ -118,16 +179,17 @@ export const projects = [
       { value: 'Top 5–10', label: 'Positions Google France' }
     ],
     stack: ['WordPress / OVH', 'Wordfence', 'Make & Webhooks', 'SEO / SEA', 'Google Low-Code'],
-    context: 'Reconstruction d’urgence du site piraté dès la première semaine, levée d’une pénalité Google de 6 mois et digitalisation des processus internes.',
-    architecture: 'Sécurisation serveur OVH/Wordfence, refonte UX/SEO complète, déploiement d’un intranet copropriétés et automatisation des contrôles documentaires via Make et webhooks.',
+    context: 'Reconstruction d’urgence du site piraté dès la première semaine, sortie d’une pénalité Google de 6 mois et automatisation des processus internes.',
+    architecture: 'Sécurisation serveur OVH/Wordfence, refonte UX/SEO complète, création d’un intranet copropriétés et automatisation des contrôles clients via Make et webhooks.',
     deliverables: [
-      'Sortie de pénalité Google et top 5-10 sur mots-clés stratégiques',
-      'Workflow Make divisant par 5 le temps de contrôle client',
+      'Sortie de pénalité Google et classement Top 5–10 France',
+      'Workflow Make divisant par 5 le temps de contrôle documentaire',
       'Formation de la direction et pilotage hebdomadaire'
     ]
   },
   {
     id: 'mba-ia',
+    category: 'data',
     code: 'PRJ // 04 — RECHERCHE & GOUVERNANCE IA',
     title: 'IA Autonome & Robotique de Secours',
     subtitle: 'Thèse exploratoire MBA (horizon 10 ans) & audit des risques liés aux agents IA autonomes.',
@@ -137,12 +199,59 @@ export const projects = [
       { value: 'BNP Paribas', label: 'Étude de cas risques IA' }
     ],
     stack: ['Prospective IA', 'Analyse de Risques', 'Éthique & Commandement', 'Entretiens Experts'],
-    context: 'Étude approfondie de la manière dont la prise de décision autonome dans la robotique de sauvetage transforme la chaîne de commandement et la responsabilité juridique.',
-    architecture: 'Croisement d’une revue de littérature académique (Livrable 2 validé), d’une campagne d’entretiens d’experts jusqu’en mars 2027 et d’analyses de risques asymétriques appliquées à la finance.',
+    context: 'Analyser comment l’autonomie décisionnelle dans la robotique de sauvetage transforme la chaîne de commandement, la responsabilité juridique et la gouvernance.',
+    architecture: 'Revue de littérature académique (Livrable 2 validé), campagne d’entretiens d’experts jusqu’en mars 2027 et analyse des risques asymétriques appliquée au secteur bancaire.',
     deliverables: [
       'Cadre théorique et protocole méthodologique complet',
       'Soutenance sur la gouvernance des agents IA (cas BNP Paribas)',
-      'Cartographie des risques opérationnels et éthiques'
+      'Cartographie des risques opérationnels, financiers et éthiques'
     ]
+  },
+  {
+    id: 'com-handicap',
+    category: 'digital',
+    code: 'PRJ // 05 — COMMUNICATION & IMPACT',
+    title: 'Concours National Com’Handicap — 2e Place',
+    subtitle: 'Conception d’une campagne de communication créative et inclusive autour du handicap en entreprise.',
+    accent: '#F43F85',
+    metrics: [
+      { value: '2e Place', label: 'Podium National 2023' },
+      { value: '360°', label: 'Stratégie & Création' }
+    ],
+    stack: ['Stratégie de Communication', 'Storytelling', 'Direction Artistique', 'Sensibilisation'],
+    context: 'Déconstruire les préjugés liés au handicap au travail grâce à une approche créative percutante, accessible et fédératrice.',
+    architecture: 'Définition du positionnement éditorial, création des supports visuels et présentation devant un jury de professionnels de la communication et du handicap.',
+    deliverables: [
+      'Concept créatif et plan de déploiement multi-supports',
+      'Supports visuels et messages clés de sensibilisation',
+      'Pitch final récompensé par la 2e place du concours'
+    ]
+  }
+]
+
+export const timelineItems = [
+  {
+    type: 'experience',
+    period: 'AOÛT 2025 — SEPT. 2026 (13 MOIS)',
+    badge: 'Alternance',
+    accent: '#F43F85',
+    title: 'Chef de Projet Digital — Flunova',
+    desc: 'Pilotage de la stratégie digitale d’un bureau d’études thermiques : reconstruction complète du site WordPress après piratage, levée d’une pénalité Google (Top 5–10 SEO France), gestion Google Ads/réseaux sociaux et création d’automatisations Make divisant par 5 le temps de vérification des dossiers clients.'
+  },
+  {
+    type: 'education',
+    period: '2025 — 2027 • EPITECH LYON',
+    badge: 'MBA2 / Bac+5',
+    accent: '#00A8CC',
+    title: 'MBA2 IoT Médical & Data (IoMT / Santé)',
+    desc: 'Spécialisation à la croisée des dispositifs médicaux connectés, de la science des données et du management de projets innovants. Rédaction d’une thèse exploratoire sur l’IA décisionnelle autonome dans la robotique de secours à horizon 10 ans.'
+  },
+  {
+    type: 'award',
+    period: '2023 • DISTINCTION NATIONALE',
+    badge: '2e Place / Podium',
+    accent: '#9333EA',
+    title: 'Lauréate — 2e Place au Concours Com’Handicap',
+    desc: 'Distinction obtenue lors du concours national Com’Handicap pour la conception et la soutenance d’une campagne de communication inclusive visant à sensibiliser et faire évoluer le regard sur le handicap en milieu professionnel.'
   }
 ]
