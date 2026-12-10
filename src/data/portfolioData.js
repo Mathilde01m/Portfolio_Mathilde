@@ -185,7 +185,7 @@ export const projects = [
     title: 'RespiraLien — Télésuivi BPCO à Domicile',
     subtitle: 'Écosystème IoT médical de bout en bout pour le suivi des patients atteints de bronchopneumopathie chronique.',
     accent: '#00A8CC',
-    repoUrl: 'https://github.com/NathanBvn/Projet1_Sp-_Sant-_MBA2',
+    repoUrl: 'https://github.com/Mathilde01m/RespiraLien_BPCO',
     metrics: [
       { value: 'Temps Réel', label: 'Télémétrie MQTT' },
       { value: '3 Rôles', label: 'Patient / Médecin / Aidant' }
