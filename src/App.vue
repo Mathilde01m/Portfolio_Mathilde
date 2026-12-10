@@ -19,10 +19,6 @@ const getDecodedEmail = () => {
   return `${user}\u0040${domain}`
 }
 
-// Astuce : une fois le formulaire activé, tu pourras remplacer getDecodedEmail() ci-dessous
-// par le code aléatoire reçu dans le mail de confirmation FormSubmit (ex: '8f9e2b1a...')
-const getFormEndpoint = () => `https://formsubmit.co/ajax/${getDecodedEmail()}`
-
 // Navigation multi-pages réactive ('home' | 'skills' | 'projects')
 const currentPage = ref('home')
 const activeChallengeId = ref(recruiterChallenges[0].id)
@@ -56,6 +52,9 @@ const contactForm = ref({
   honeypot: ''
 })
 const formStatus = ref('idle') // 'idle' | 'submitting' | 'success' | 'error'
+const contactFormRef = ref(null)
+const awaitingIframeLoad = ref(false)
+let fallbackTimer = null
 
 const isCustomSubject = computed(() => {
   return contactForm.value.subject && !presetSubjects.includes(contactForm.value.subject)
@@ -97,7 +96,7 @@ const handleEmailAction = async () => {
       emailCopied.value = false
     }, 2500)
   } catch {
-    // L'adresse reste affichée à l'écran même si l'accès au presse-papiers est restreint
+    // L'adresse reste affichée à l'écran même si le presse-papiers est bloqué
   }
 }
 
@@ -108,37 +107,47 @@ const openFallbackMailClient = () => {
   window.location.href = `mailto:${address}?subject=${subject}&body=${body}`
 }
 
-const submitContactForm = async () => {
-  // Blocage anti-bot : champ piège rempli ou envoi anormalement rapide (< 2s)
+const submitContactForm = () => {
+  // Blocage anti-bot : champ piège rempli ou envoi trop rapide (< 2s)
   if (contactForm.value.honeypot || Date.now() - formLoadedAt < 2000) return
-  formStatus.value = 'submitting'
+  if (!contactFormRef.value) return
 
-  try {
-    const response = await fetch(getFormEndpoint(), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json'
-      },
-      body: JSON.stringify({
-        Nom: contactForm.value.name,
-        Email: contactForm.value.email,
-        Sujet: contactForm.value.subject,
-        Message: contactForm.value.message,
-        _subject: `[Portfolio] ${contactForm.value.subject} — ${contactForm.value.name}`,
-        _template: 'table',
-        _captcha: 'false'
-      })
-    })
+  // Injection dynamique de l'URL au clic (invisible pour les scrapers)
+  // Une fois activé, tu pourras remplacer getDecodedEmail() par le code aléatoire reçu par mail
+  contactFormRef.value.action = `https://formsubmit.co/${getDecodedEmail()}`
 
-    if (!response.ok) throw new Error('Erreur réseau')
+  // Mode activation (nouvel onglet visible pour valider le premier captcha FormSubmit)
+  if (contactFormRef.value.target === '_blank') {
+    contactFormRef.value.submit()
     formStatus.value = 'success'
     contactForm.value.name = ''
     contactForm.value.email = ''
     contactForm.value.message = ''
-  } catch {
-    formStatus.value = 'error'
+    return
   }
+
+  // Mode silencieux via iframe (après activation)
+  formStatus.value = 'submitting'
+  awaitingIframeLoad.value = true
+  contactFormRef.value.submit()
+
+  clearTimeout(fallbackTimer)
+  fallbackTimer = setTimeout(() => {
+    if (awaitingIframeLoad.value) {
+      awaitingIframeLoad.value = false
+      formStatus.value = 'error'
+    }
+  }, 7000)
+}
+
+const handleIframeLoad = () => {
+  if (!awaitingIframeLoad.value) return
+  clearTimeout(fallbackTimer)
+  awaitingIframeLoad.value = false
+  formStatus.value = 'success'
+  contactForm.value.name = ''
+  contactForm.value.email = ''
+  contactForm.value.message = ''
 }
 
 const navigateTo = (page, anchorId = null) => {
@@ -245,6 +254,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  clearTimeout(fallbackTimer)
   window.removeEventListener('hashchange', syncFromHash)
   window.removeEventListener('mousemove', handleMouseMove)
   window.removeEventListener('keydown', handleKeydown)
@@ -298,8 +308,8 @@ onUnmounted(() => {
             Parcours
           </button>
           <a
-            href="/public/CV_Mathilde_De_Oliveira.pdf"
-            download="/public/CV_Mathilde_De_Oliveira.pdf"
+            href="/CV_Mathilde_De_Oliveira.pdf"
+            download="CV_Mathilde_De_Oliveira.pdf"
             class="nav-pill"
           >
             CV PDF ↓
@@ -679,6 +689,13 @@ onUnmounted(() => {
 
           <!-- Formulaire -->
           <div class="contact-form-card">
+            <iframe
+              name="formsubmit_iframe"
+              style="display: none"
+              aria-hidden="true"
+              @load="handleIframeLoad"
+            ></iframe>
+
             <div v-if="formStatus === 'success'" class="form-success-box">
               <div class="success-icon">✓</div>
               <h3>Message envoyé avec succès !</h3>
@@ -690,10 +707,24 @@ onUnmounted(() => {
               </button>
             </div>
 
-            <form v-else @submit.prevent="submitContactForm" class="contact-form">
+            <form
+              v-else
+              ref="contactFormRef"
+              method="POST"
+              target="_blank"
+              @submit.prevent="submitContactForm"
+              class="contact-form"
+            >
               <h3>Envoyer un message direct</h3>
 
-              <!-- Champ anti-spam invisible -->
+              <!-- Paramètres FormSubmit + anti-spam -->
+              <input
+                type="hidden"
+                name="_subject"
+                :value="`[Portfolio] ${contactForm.subject} — ${contactForm.name}`"
+              />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="false" />
               <input
                 v-model="contactForm.honeypot"
                 type="text"
@@ -707,6 +738,7 @@ onUnmounted(() => {
                 <label for="contact-name">Nom & Entreprise *</label>
                 <input
                   id="contact-name"
+                  name="Nom"
                   v-model="contactForm.name"
                   type="text"
                   required
@@ -718,6 +750,7 @@ onUnmounted(() => {
                 <label for="contact-email">Votre email *</label>
                 <input
                   id="contact-email"
+                  name="Email"
                   v-model="contactForm.email"
                   type="email"
                   required
@@ -727,7 +760,7 @@ onUnmounted(() => {
 
               <div class="form-group">
                 <label for="contact-subject">Sujet de l'échange</label>
-                <select id="contact-subject" v-model="contactForm.subject">
+                <select id="contact-subject" name="Sujet" v-model="contactForm.subject">
                   <option v-if="isCustomSubject" :value="contactForm.subject">
                     {{ contactForm.subject }}
                   </option>
@@ -741,6 +774,7 @@ onUnmounted(() => {
                 <label for="contact-message">Votre message *</label>
                 <textarea
                   id="contact-message"
+                  name="Message"
                   v-model="contactForm.message"
                   rows="4"
                   required
