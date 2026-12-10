@@ -10,7 +10,7 @@ export const skills = [
     id: 'agile',
     category: 'pilotage',
     tag: 'PILOTAGE // 01',
-    accent: '#CCFF00',
+    accent: '#F43F85', // Rose framboise lumineux
     title: 'Gestion de Projet Agile & Produit',
     desc: 'Cadrage du besoin métier, gestion de backlog, animation de comités hebdomadaires, recettes fonctionnelles et conduite du changement.',
     tags: ['Agile / Scrum', 'Backlog', 'UX/UI', 'Notion', 'Canva', 'Comités'],
@@ -20,7 +20,7 @@ export const skills = [
     id: 'data-ml',
     category: 'data',
     tag: 'DATA & ML // 02',
-    accent: '#8B5CF6',
+    accent: '#9333EA', // Lilas irisé
     title: 'Data Science & Machine Learning',
     desc: 'Modélisation prédictive de flux opérationnels, pipelines de données et applications interactives d’aide à la décision.',
     tags: ['Python', 'LightGBM', 'XGBoost', 'SQLite', 'Streamlit'],
@@ -30,7 +30,7 @@ export const skills = [
     id: 'iot-health',
     category: 'iot',
     tag: 'IOMT & SANTÉ // 03',
-    accent: '#00F0FF',
+    accent: '#00A8CC', // Bleu sirène
     title: 'IoT Médical & Télémétrie',
     desc: 'Acquisition de signaux physiologiques (SpO2, ECG/BLE), prototypage embarqué et supervision multi-rôles temps réel.',
     tags: ['ESP32 / Arduino', 'MQTT', 'BLE Frames', 'MAX30102', 'Wokwi'],
@@ -40,7 +40,7 @@ export const skills = [
     id: 'automation',
     category: 'data',
     tag: 'LOW-CODE & OPS // 04',
-    accent: '#CCFF00',
+    accent: '#F43F85',
     title: 'Automatisation & Intranets Métier',
     desc: 'Conception d’outils internes et workflows automatisés divisant par 5 le temps de traitement administratif.',
     tags: ['Make', 'Webhooks', 'Google Workspace', 'Bases de données', 'Formation'],
@@ -50,7 +50,7 @@ export const skills = [
     id: 'web-seo',
     category: 'iot',
     tag: 'WEB & ACQUISITION // 05',
-    accent: '#00F0FF',
+    accent: '#00A8CC',
     title: 'Développement Web, SEO & SEA',
     desc: 'Refonte complète sous contrainte, cybersécurité applicative, sortie de pénalité algorithmique et campagnes d’acquisition.',
     tags: ['Vue 3 / React', 'TypeScript', 'WordPress / OVH', 'SEO Top 5-10', 'Google Ads'],
@@ -60,7 +60,7 @@ export const skills = [
     id: 'ai-gov',
     category: 'pilotage',
     tag: 'STRATÉGIE IA // 06',
-    accent: '#8B5CF6',
+    accent: '#9333EA',
     title: 'Gouvernance IA & Risques',
     desc: 'Analyse des risques opérationnels, financiers et éthiques liés aux agents autonomes et systèmes critiques.',
     tags: ['Agents IA', 'Éthique & Commandement', 'Audit de risques', 'Recherche MBA'],
@@ -74,7 +74,7 @@ export const projects = [
     code: 'PRJ // 01 — IOMT & E-SANTÉ',
     title: 'RespiraLien — Télésuivi BPCO',
     subtitle: 'Écosystème IoT complet pour le suivi à domicile de patients atteints de bronchopneumopathie chronique.',
-    accent: '#00F0FF',
+    accent: '#00A8CC',
     metrics: [
       { value: 'Temps Réel', label: 'Télémétrie MQTT' },
       { value: '3 Rôles', label: 'Patient / Médecin / Aidant' }
@@ -93,7 +93,7 @@ export const projects = [
     code: 'PRJ // 02 — DATA & PRÉDICTION',
     title: 'SNCF — Anticipation des Pics d’Affluence',
     subtitle: 'Pipeline Machine Learning et application décisionnelle pour l’allocation des ressources en gare.',
-    accent: '#8B5CF6',
+    accent: '#9333EA',
     metrics: [
       { value: 'LightGBM', label: 'Modèle ensembliste' },
       { value: 'Docker', label: 'Déploiement isolé' }
@@ -112,7 +112,7 @@ export const projects = [
     code: 'PRJ // 03 — PILOTAGE DIGITAL & OPS',
     title: 'Flunova — Refonte Web, SEO & Automatisations',
     subtitle: 'Pilotage digital à 360° pendant 13 mois au sein d’un bureau d’études thermiques.',
-    accent: '#CCFF00',
+    accent: '#F43F85',
     metrics: [
       { value: '15 → 3 min', label: 'Vérification dossier (-80 %)' },
       { value: 'Top 5–10', label: 'Positions Google France' }
@@ -131,7 +131,7 @@ export const projects = [
     code: 'PRJ // 04 — RECHERCHE & GOUVERNANCE IA',
     title: 'IA Autonome & Robotique de Secours',
     subtitle: 'Thèse exploratoire MBA (horizon 10 ans) & audit des risques liés aux agents IA autonomes.',
-    accent: '#8B5CF6',
+    accent: '#9333EA',
     metrics: [
       { value: 'Horizon 10 ans', label: 'Prospective stratégique' },
       { value: 'BNP Paribas', label: 'Étude de cas risques IA' }
